@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Card Battle</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+--bg:#0e0e14;--bg2:#16161f;--bg3:#1e1e2a;--bg4:#252535;
+--border:#2e2e42;--border2:#3a3a52;
+--text:#f0f0f8;--text2:#9090a8;--text3:#5a5a72;
+--teal:#1eba8a;--teal2:#0d8a60;--teal3:#0a6448;
+--red:#e24b4a;--red2:#a32d2d;
+--amber:#ef9f27;--amber2:#854f0b;
+--purple:#7f77dd;--purple2:#3c3489;
+--blue:#378add;--blue2:#185fa5;
+--mythic:#ff6eb4;--mythic2:#8b1a55;
+--font-head:'Bebas Neue',sans-serif;
+--font:'DM Sans',sans-serif;
+--r:10px;--r2:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;}
+#app{max-width:700px;margin:0 auto;padding:1rem;position:relative;min-height:100vh;}
+h1{font-family:var(--font-head);font-size:52px;letter-spacing:2px;color:var(--text);line-height:1;}
+h2{font-size:20px;font-weight:600;color:var(--text);}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;}
+button,.btn{font-family:var(--font);font-size:13px;font-weight:500;padding:8px 18px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text);cursor:pointer;transition:all .15s;}
+button:hover{background:var(--bg4);}
+button:active{transform:scale(.97);}
+button:disabled{opacity:.35;cursor:not-allowed;}
+.btn-primary{background:var(--teal);border-color:var(--teal2);color:#fff;}
+.btn-primary:hover{background:var(--teal2);}
+.btn-danger{background:var(--red);border-color:var(--red2);color:#fff;}
+.btn-amber{background:var(--amber);border-color:var(--amber2);color:#1a1000;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+input[type=text],input[type=number]{font-family:var(--font);font-size:14px;padding:9px 13px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);color:var(--text);width:100%;}
+input:focus{outline:none;border-color:var(--teal);}
+
+/* BANNER */
+.banner-wrap{min-height:180px;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:1rem;overflow:hidden;}
+.banner-inner{text-align:center;animation:bIn .6s cubic-bezier(.22,1,.36,1) both;}
+.banner-title{font-family:var(--font-head);font-size:72px;letter-spacing:4px;color:var(--teal);line-height:1;}
+.banner-sub{font-size:13px;color:var(--text2);margin-top:6px;}
+@keyframes bIn{from{opacity:0;transform:scale(.4) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+/* MODAL */
+.modal-overlay{background:rgba(0,0,0,.8);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;padding:1.5rem;margin-bottom:1rem;min-height:300px;}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:1.75rem;max-width:440px;width:100%;text-align:center;}
+.modal-box h2{margin-bottom:.5rem;}
+.modal-box p{font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.65;}
+
+/* TOP BAR */
+.top-bar{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.5rem 1rem;margin-bottom:.65rem;flex-wrap:wrap;gap:6px;}
+.tb-stat{display:flex;flex-direction:column;align-items:center;}
+.tb-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;}
+.tb-val{font-size:14px;font-weight:600;color:var(--text);}
+
+/* ENERGY */
+.energy-row{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.4rem .75rem;margin-bottom:.5rem;}
+.energy-lbl{font-size:11px;color:var(--text2);white-space:nowrap;}
+.energy-pips{display:flex;gap:3px;flex-wrap:wrap;max-width:300px;}
+.pip{width:13px;height:13px;border-radius:3px;border:1px solid var(--border2);background:var(--bg3);transition:background .2s;}
+.pip.on{background:var(--amber);border-color:var(--amber2);}
+.energy-num{font-size:11px;color:var(--text3);white-space:nowrap;}
+
+/* COMBAT */
+.combat-row{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:start;margin-bottom:.6rem;}
+.combatant{display:flex;flex-direction:column;gap:5px;}
+.combatant.right{align-items:flex-end;}
+.c-header{display:flex;align-items:center;gap:6px;}
+.c-header.right{flex-direction:row-reverse;}
+.pfp{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid var(--border2);overflow:hidden;}
+.pfp svg{width:100%;height:100%;}
+.c-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;word-break:break-word;max-width:130px;}
+.c-title{font-size:9px;color:var(--text3);line-height:1.2;max-width:130px;}
+.hp-track{width:100%;}
+.hp-track.right{text-align:right;}
+.hp-bg{background:var(--bg3);border-radius:99px;height:9px;overflow:hidden;border:1px solid var(--border);width:100%;}
+.hp-fill{height:100%;border-radius:99px;transition:width .5s ease;}
+.hp-fill.p{background:var(--teal);}
+.hp-fill.e{background:var(--red);}
+.hp-num{font-size:10px;font-weight:600;color:var(--text2);margin-top:2px;}
+.vs-txt{font-size:12px;color:var(--text3);text-align:center;padding-top:20px;}
+
+/* STAGE */
+.stage{position:relative;height:115px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:.65rem;display:flex;align-items:center;justify-content:space-around;overflow:hidden;}
+.stage-slot{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.stage-lbl{font-size:9px;color:var(--text3);}
+.stage-card{width:56px;height:70px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.stage-card svg{width:100%;height:40px;}
+.stage-card-name{font-size:8px;font-weight:500;color:var(--text2);padding:0 2px;text-align:center;}
+.stage-mid{text-align:center;min-width:90px;padding:0 4px;}
+.stage-result{font-size:11px;font-weight:600;color:var(--text2);line-height:1.6;animation:fadeSlide .3s ease both;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.floater{position:absolute;font-size:15px;font-weight:700;pointer-events:none;animation:floatUp .9s ease forwards;font-family:var(--font-head);}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-42px);}}
+.floater.dmg{color:var(--red);}
+.floater.heal{color:var(--teal);}
+.floater.block{color:var(--blue);}
+.floater.energy{color:var(--amber);}
+
+/* CARDS */
+.hand-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:.65rem;}
+.hand-label{font-size:11px;color:var(--text2);margin-bottom:.35rem;}
+.card{width:102px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;overflow:hidden;position:relative;}
+.card:hover:not(.cdis){transform:translateY(-7px);box-shadow:0 12px 24px rgba(0,0,0,.5);}
+.card.csel{border:2px solid var(--teal);transform:translateY(-9px);box-shadow:0 12px 28px rgba(30,186,138,.25);}
+.card.cdis{opacity:.3;cursor:not-allowed;}
+.card.r-rare{border-color:var(--blue);}
+.card.r-epic{border-color:var(--purple);}
+.card.r-legendary{border-color:var(--amber);}
+.card.r-mythic{border-color:var(--mythic);box-shadow:0 0 8px rgba(255,110,180,.2);}
+.card.r-mythic.csel{box-shadow:0 12px 28px rgba(255,110,180,.35);}
+.card-art{width:100%;height:58px;display:block;}
+.card-body{padding:5px 7px 6px;}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.card-rar{font-size:8px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;}
+.r-common .card-rar{color:#666;}
+.r-rare .card-rar{color:var(--blue);}
+.r-epic .card-rar{color:var(--purple);}
+.r-legendary .card-rar{color:var(--amber);}
+.r-mythic .card-rar{color:var(--mythic);}
+.card-name{font-size:11px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.2;}
+.card-stats-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.card-pow{font-size:16px;font-weight:700;color:var(--text);font-family:var(--font-head);}
+.card-cost-pips{display:flex;gap:2px;align-items:center;flex-wrap:wrap;max-width:52px;}
+.cpip{width:7px;height:7px;border-radius:2px;border:1px solid var(--amber2);background:var(--amber);}
+.cpip.off{background:transparent;opacity:.35;}
+.card-desc{font-size:9px;color:var(--text3);line-height:1.35;}
+@keyframes throwCard{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-14px) scale(1.06);}100%{transform:translateY(0) scale(1);}}
+.throwing{animation:throwCard .4s ease both;}
+
+/* PFP */
+.pfp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:1rem;}
+.pfp-opt{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg3);overflow:hidden;}
+.pfp-opt:hover{border-color:var(--border2);}
+.pfp-opt.sel{border-color:var(--teal);box-shadow:0 0 0 3px rgba(30,186,138,.2);}
+.pfp-opt svg{width:100%;height:100%;border-radius:50%;}
+
+/* DIFF */
+.diff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:1rem;}
+.diff-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.75rem;cursor:pointer;text-align:center;transition:all .15s;}
+.diff-card:hover{border-color:var(--border2);background:var(--bg3);}
+.diff-card.sel{border:2px solid var(--teal);background:var(--bg3);}
+.diff-name{font-size:13px;font-weight:600;color:var(--text);}
+.diff-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* TUT */
+.tut-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;margin-bottom:.75rem;}
+.tut-step{font-size:10px;color:var(--text3);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.4px;}
+.tut-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:.5rem;}
+.tut-body{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:1rem;}
+.tut-dots{display:flex;gap:5px;justify-content:center;margin-bottom:1rem;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);}
+.dot.on{background:var(--teal);}
+
+/* SHOP */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:.65rem;}
+.shop-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px;}
+.sh-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.sh-desc{font-size:10px;color:var(--text2);line-height:1.4;margin-bottom:7px;}
+.sh-row{display:flex;justify-content:space-between;align-items:center;}
+.sh-price{font-size:11px;font-weight:600;color:var(--amber);}
+.shop-msg{font-size:12px;color:var(--teal);font-weight:600;margin-bottom:.5rem;background:#0d3d2a;border-radius:var(--r);padding:6px 10px;}
+.shop-section{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:1rem 0 .4rem;}
+
+/* PETS */
+.pet-active{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.4rem;}
+.pet-badge{display:flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:3px 10px 3px 6px;font-size:11px;color:var(--text2);}
+
+/* RESULT */
+.result-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;text-align:center;margin-bottom:.65rem;}
+.result-box h2{font-family:var(--font-head);font-size:40px;letter-spacing:2px;margin-bottom:.3rem;}
+.result-win h2{color:var(--teal);}
+.result-lose h2{color:var(--red);}
+.result-draw h2{color:var(--amber);}
+.result-box p{font-size:12px;color:var(--text2);margin-bottom:1rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:.75rem;}
+.stat-cell{background:var(--bg3);border-radius:var(--r);padding:.5rem;text-align:center;}
+.stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+.stat-val{font-size:18px;font-weight:700;color:var(--text);font-family:var(--font-head);}
+
+/* BET */
+.bet-row{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.5rem .9rem;margin-bottom:.65rem;}
+.bet-lbl{font-size:12px;color:var(--text2);flex:1;}
+.bet-inp{width:60px;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:var(--font);text-align:center;}
+
+/* LOAN */
+.loan-box{background:rgba(226,75,74,.08);border:1px solid var(--red2);border-radius:var(--r);padding:.6rem .9rem;margin-bottom:.5rem;font-size:11px;color:var(--text2);}
+.loan-box strong{color:var(--red);}
+.phone-btn{position:fixed;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--bg2);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:all .2s;}
+.phone-btn:hover{border-color:var(--teal);transform:scale(1.08);}
+.phone-btn.broke{border-color:var(--red);animation:ppulse 1.5s ease-in-out infinite;}
+.phone-btn.debt{border-color:var(--amber);animation:dpulse 2s ease-in-out infinite;}
+@keyframes ppulse{0%,100%{box-shadow:0 0 0 0 rgba(226,75,74,.4);}50%{box-shadow:0 0 0 10px rgba(226,75,74,0);}}
+@keyframes dpulse{0%,100%{box-shadow:0 0 0 0 rgba(239,159,39,.4);}50%{box-shadow:0 0 0 8px rgba(239,159,39,0);}}
+
+/* SHARE */
+.share-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:.5rem .75rem;display:flex;align-items:center;gap:8px;margin-bottom:.75rem;}
+.share-url{font-size:11px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ACTIONS */
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:.65rem;}
+
+/* PACK OPENING OVERLAY */
+.pack-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.pack-title{font-family:var(--font-head);font-size:48px;letter-spacing:3px;color:var(--teal);margin-bottom:.5rem;text-align:center;}
+.pack-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;text-align:center;}
+.pack-cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem;}
+.pack-card-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.pack-card-reveal{width:110px;perspective:600px;}
+.pack-card-inner{width:110px;height:155px;position:relative;transform-style:preserve-3d;animation:flipCard .6s ease both;}
+.pack-card-inner.delay1{animation-delay:.15s;}
+.pack-card-inner.delay2{animation-delay:.3s;}
+@keyframes flipCard{0%{transform:rotateY(180deg) scale(.8);opacity:0;}60%{transform:rotateY(-10deg) scale(1.05);}100%{transform:rotateY(0deg) scale(1);opacity:1;}}
+.pack-card-front{background:var(--bg2);border-radius:var(--r2);overflow:hidden;border:1px solid var(--border);}
+.pack-card-front.r-rare{border-color:var(--blue);}
+.pack-card-front.r-epic{border-color:var(--purple);}
+.pack-card-front.r-legendary{border-color:var(--amber);}
+.pack-card-front.r-mythic{border-color:var(--mythic);box-shadow:0 0 16px rgba(255,110,180,.3);}
+.pack-card-art{width:100%;height:80px;display:block;}
+.pack-card-body{padding:6px 8px 7px;}
+.pack-card-rar{font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;margin-bottom:2px;}
+.r-common .pack-card-rar{color:#666;}
+.r-rare .pack-card-rar{color:var(--blue);}
+.r-epic .pack-card-rar{color:var(--purple);}
+.r-legendary .pack-card-rar{color:var(--amber);}
+.r-mythic .pack-card-rar{color:var(--mythic);}
+.pack-card-name{font-size:12px;font-weight:600;color:var(--text);}
+.pack-card-desc{font-size:9px;color:var(--text3);margin-top:2px;}
+.pack-shine{position:absolute;inset:0;border-radius:var(--r2);pointer-events:none;}
+.r-legendary .pack-shine,.r-mythic .pack-shine{background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);animation:shine 2s ease-in-out infinite;}
+@keyframes shine{0%,100%{opacity:0;}50%{opacity:1;}}
+
+/* EGG */
+.egg-reveal{font-size:72px;margin-bottom:.5rem;animation:eggBounce .5s ease both;}
+@keyframes eggBounce{0%{transform:scale(0) rotate(-10deg);}70%{transform:scale(1.2) rotate(5deg);}100%{transform:scale(1) rotate(0);}};
+
+/* ROUND TRACKER */
+.round-track{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.4rem .75rem;margin-bottom:.5rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rt-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;}
+.rt-pips{display:flex;gap:3px;}
+.rt-pip{width:10px;height:10px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);}
+.rt-pip.done{background:var(--teal);}
+.rt-pip.cur{background:var(--amber);border-color:var(--amber2);}
+
+/* DAILY CHALLENGE */
+.daily-banner{background:linear-gradient(135deg,#1a0c00,#0a1a10);border:1px solid var(--amber);border-radius:var(--r);padding:.6rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.daily-text{font-size:11px;color:var(--text2);}
+.daily-title{font-size:13px;font-weight:600;color:var(--amber);}
+.daily-reward{font-size:11px;color:var(--teal);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* ── EGG HATCH ANIMATION ── */
+.egg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;}
+.egg-shell{font-size:90px;animation:eggShake 0.4s ease-in-out 3, eggBurst 0.3s ease-out 1.2s both;}
+@keyframes eggShake{0%,100%{transform:rotate(0);}25%{transform:rotate(-12deg) scale(1.05);}75%{transform:rotate(12deg) scale(1.05);}}
+@keyframes eggBurst{0%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.4);}100%{opacity:0;transform:scale(0);}}
+.egg-pet-reveal{font-size:80px;animation:petPop 0.5s cubic-bezier(.17,.67,.37,1.35) 1.5s both;opacity:0;}
+@keyframes petPop{0%{opacity:0;transform:scale(0) rotate(-20deg);}70%{transform:scale(1.2) rotate(5deg);}100%{opacity:1;transform:scale(1) rotate(0);}}
+.egg-rays{position:absolute;inset:0;pointer-events:none;animation:raysSpin 2s linear 1.5s infinite;opacity:0;animation-fill-mode:both;}
+@keyframes raysSpin{0%{opacity:.3;transform:rotate(0);}100%{opacity:.1;transform:rotate(360deg);}}
+.egg-name{font-family:var(--font-head);font-size:36px;letter-spacing:2px;color:var(--teal);animation:fadeUp .4s ease 2s both;}
+.egg-desc{font-size:14px;color:var(--text2);animation:fadeUp .4s ease 2.2s both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── CASINO ── */
+.casino-wrap{background:var(--bg2);border:1px solid var(--amber);border-radius:var(--r2);padding:1.5rem;text-align:center;}
+.casino-title{font-family:var(--font-head);font-size:52px;color:var(--amber);letter-spacing:3px;margin-bottom:.25rem;}
+.casino-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;}
+.slot-machine{display:flex;gap:10px;justify-content:center;margin-bottom:1rem;background:var(--bg3);border:2px solid var(--amber);border-radius:var(--r2);padding:1rem;box-shadow:inset 0 0 20px rgba(0,0,0,.5);}
+.slot-reel{width:84px;height:90px;background:#0a0800;border:2px solid var(--amber2);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:inset 0 0 10px rgba(0,0,0,.8);}.slot-reel::before,.slot-reel::after{content:'';position:absolute;left:0;right:0;height:28px;z-index:3;pointer-events:none;}.slot-reel::before{top:0;background:linear-gradient(to bottom,#0a0800 60%,transparent);}.slot-reel::after{bottom:0;background:linear-gradient(to top,#0a0800 60%,transparent);}
+.slot-center-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:36px;border-top:1px solid rgba(239,159,39,.4);border-bottom:1px solid rgba(239,159,39,.4);pointer-events:none;z-index:2;background:rgba(239,159,39,.04);}
+.slot-reel::before,.slot-reel::after{content:'';position:absolute;left:0;right:0;height:30px;z-index:2;pointer-events:none;}
+.slot-reel::before{top:0;background:linear-gradient(to bottom,#0a0800,transparent);}
+.slot-reel::after{bottom:0;background:linear-gradient(to top,#0a0800,transparent);}
+.slot-strip{display:flex;flex-direction:column;position:absolute;top:0;left:0;right:0;transition:none;}
+.slot-strip.settling{transition:transform 0.3s cubic-bezier(.22,1,.36,1);}
+.slot-symbol{font-size:42px;line-height:1;text-align:center;padding:8px 0;height:40px;display:flex;align-items:center;justify-content:center;user-select:none;}
+.slot-reel.spinning .slot-strip{animation:reelRoll 0.08s linear infinite;}
+@keyframes reelRoll{0%{transform:translateY(0);}100%{transform:translateY(-40px);}}
+.slot-result-msg{font-size:16px;font-weight:700;min-height:24px;margin-bottom:1rem;}
+.slot-result-msg.win{color:var(--teal);}
+.slot-result-msg.lose{color:var(--red);}
+.casino-bet-row{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:1rem;}
+.casino-lines{display:flex;gap:3px;justify-content:center;margin-bottom:.5rem;}
+.casino-line{width:10px;height:4px;background:var(--amber);border-radius:2px;animation:casinoLight 1.2s ease-in-out infinite alternate;}
+.casino-line:nth-child(2){animation-delay:.2s;}
+.casino-line:nth-child(3){animation-delay:.4s;}
+.casino-line:nth-child(4){animation-delay:.6s;}
+.casino-line:nth-child(5){animation-delay:.8s;}
+@keyframes casinoLight{from{opacity:.2;}to{opacity:1;}}
+
+/* ── COLLECTION MODAL ── */
+.collection-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:400;overflow-y:auto;padding:1rem;}
+.collection-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;}
+.coll-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;text-align:center;}
+.coll-card.r-rare{border-color:var(--blue);}
+.coll-card.r-epic{border-color:var(--purple);}
+.coll-card.r-legendary{border-color:var(--amber);}
+.coll-card.r-mythic{border-color:var(--mythic);box-shadow:0 0 6px rgba(255,110,180,.2);}
+.coll-card-art{width:100%;height:55px;display:block;}
+.coll-card-body{padding:4px 5px 5px;}
+.coll-card-rar{font-size:8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;}
+.r-common .coll-card-rar{color:#555;}.r-rare .coll-card-rar{color:var(--blue);}.r-epic .coll-card-rar{color:var(--purple);}.r-legendary .coll-card-rar{color:var(--amber);}.r-mythic .coll-card-rar{color:var(--mythic);}
+.coll-card-name{font-size:10px;font-weight:600;color:var(--text);}
+.coll-card-count{font-size:9px;color:var(--text3);}
+
+/* ── PET TOOLTIPS ── */
+.pet-badge{position:relative;cursor:help;}
+.pet-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--text2);white-space:nowrap;z-index:300;pointer-events:none;min-width:140px;text-align:center;}
+.pet-badge:hover .pet-tip{display:block;}
+.pet-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--border2);}
+
+/* ── CARD COMBO HINTS ── */
+.combo-hint{background:linear-gradient(135deg,#0a1a10,#0a0c1a);border:1px solid var(--purple);border-radius:var(--r);padding:.5rem .75rem;margin-bottom:.5rem;font-size:11px;color:var(--purple);display:flex;align-items:center;gap:6px;}
+
+/* ── ACHIEVEMENT POPUP ── */
+.achievement-popup{position:fixed;bottom:80px;right:20px;background:var(--bg2);border:1px solid var(--amber);border-radius:var(--r);padding:.65rem 1rem;z-index:350;animation:slideInAch .4s ease both, slideOutAch .4s ease 3s both;max-width:220px;}
+@keyframes slideInAch{from{opacity:0;transform:translateX(60px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideOutAch{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(60px);}}
+.ach-title{font-size:10px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.ach-name{font-size:13px;font-weight:600;color:var(--text);}
+
+/* ── ROUND PROGRESS ── */
+.round-progress{display:flex;gap:4px;align-items:center;flex-wrap:wrap;}
+.rp-pip{width:12px;height:12px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);}
+.rp-pip.done{background:var(--teal);}
+.rp-pip.cur{background:var(--red);border-color:var(--red2);box-shadow:0 0 5px rgba(226,75,74,.5);}
+.rp-pip.casino{background:var(--bg3);border:2px solid var(--amber);position:relative;}.rp-pip.casino::after{content:"*";position:absolute;font-size:8px;top:50%;left:50%;transform:translate(-50%,-50%);line-height:1;color:var(--amber);}
+.rp-pip.casino::after{content:'🎰';font-size:8px;position:absolute;top:-2px;left:-2px;}
+
+.casino-bet-row{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:.75rem;}
+.bj-hand{display:flex;gap:8px;flex-wrap:wrap;}
+.bj-card{width:48px;height:68px;background:var(--bg2);border:2px solid var(--border2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--text);font-family:var(--font-head);animation:bIn .3s ease both;box-shadow:0 4px 12px rgba(0,0,0,.4);}
+.bj-hidden{background:repeating-linear-gradient(45deg,var(--bg3),var(--bg3) 4px,var(--bg4) 4px,var(--bg4) 8px);color:transparent;border-color:var(--blue);}
+.dup-card{opacity:.75;filter:grayscale(.4);}
+
+.card.r-royal{border-color:#c0a060;box-shadow:0 0 10px rgba(192,160,96,.3);}
+.card.r-royal.csel{box-shadow:0 12px 28px rgba(192,160,96,.4);}
+.r-royal .card-rar{color:#c0a060;}
+.card-level-badge{po
+</style>
+</head>
+<body>
+<div id="app"><h2 class="sr-only">Card Battle</h2><div id="root"></div></div>
+<script>
+// ═══ CARD ART SVGs ═══
+var ART={
+slash:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#1a0a06"/><line x1="18" y1="50" x2="82" y2="10" stroke="#e24b4a" stroke-width="3" stroke-linecap="round"/><line x1="34" y1="50" x2="98" y2="10" stroke="#f09595" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="50" r="4" fill="#a32d2d"/><circle cx="82" cy="10" r="3" fill="#e24b4a"/></svg>',
+block:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#060e1a"/><rect x="28" y="10" width="44" height="38" rx="4" fill="none" stroke="#185fa5" stroke-width="2.5"/><rect x="36" y="18" width="28" height="22" rx="2" fill="#0e2040"/><line x1="50" y1="10" x2="50" y2="48" stroke="#185fa5" stroke-width="1.5"/><line x1="28" y1="29" x2="72" y2="29" stroke="#185fa5" stroke-width="1.5"/><circle cx="50" cy="29" r="4" fill="#378add"/></svg>',
+potion:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#04120b"/><ellipse cx="50" cy="41" rx="18" ry="13" fill="#0d8a60"/><rect x="43" y="14" width="14" height="13" rx="2" fill="#1eba8a"/><rect x="40" y="25" width="20" height="6" fill="#0a6448"/><circle cx="44" cy="37" r="4" fill="#1eba8a" opacity=".7"/><circle cx="55" cy="43" r="3" fill="#1eba8a" opacity=".5"/></svg>',
+fireball:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#1a0600"/><ellipse cx="50" cy="38" rx="17" ry="15" fill="#e24b4a"/><ellipse cx="50" cy="33" rx="11" ry="12" fill="#ef9f27"/><ellipse cx="50" cy="28" rx="6" ry="8" fill="#fde68a"/><ellipse cx="42" cy="24" rx="5" ry="7" fill="#e24b4a"/><ellipse cx="58" cy="26" rx="4" ry="6" fill="#e24b4a"/></svg>',
+gamble:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0e0e14"/><rect x="24" y="10" width="24" height="24" rx="5" fill="#1e1e2a" stroke="#3a3a52" stroke-width="1.5"/><circle cx="31" cy="17" r="2.5" fill="#f0f0f8"/><circle cx="41" cy="17" r="2.5" fill="#f0f0f8"/><circle cx="36" cy="27" r="2.5" fill="#f0f0f8"/><rect x="52" y="26" width="24" height="24" rx="5" fill="#1e1e2a" stroke="#3a3a52" stroke-width="1.5"/><circle cx="59" cy="33" r="2.5" fill="#f0f0f8"/><circle cx="69" cy="33" r="2.5" fill="#f0f0f8"/><circle cx="59" cy="43" r="2.5" fill="#f0f0f8"/><circle cx="69" cy="43" r="2.5" fill="#f0f0f8"/></svg>',
+iron:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#060e1a"/><path d="M50 8 L73 18 L73 38 Q73 54 50 58 Q27 54 27 38 L27 18 Z" fill="#0e2040" stroke="#185fa5" stroke-width="2"/><path d="M50 16 L66 24 L66 38 Q66 50 50 54 Q34 50 34 38 L34 24 Z" fill="#0c1a30"/><line x1="50" y1="16" x2="50" y2="54" stroke="#378add" stroke-width="1.5"/></svg>',
+poison:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#061206"/><ellipse cx="50" cy="40" rx="13" ry="11" fill="#3b6d11"/><rect x="46" y="10" width="8" height="20" rx="1" fill="#639922"/><circle cx="50" cy="10" r="5" fill="#27500a"/><path d="M37 36 Q28 26 34 18" stroke="#639922" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M63 36 Q72 26 66 18" stroke="#639922" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+drain:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0812"/><circle cx="28" cy="30" r="14" fill="#1e1a40"/><circle cx="72" cy="30" r="14" fill="#2d0a0a"/><path d="M42 30 Q56 18 58 30" stroke="#7f77dd" stroke-width="2" fill="none"/><text x="28" y="34" text-anchor="middle" font-size="11" fill="#afa9ec" font-family="sans-serif" font-weight="700">HP</text><text x="72" y="34" text-anchor="middle" font-size="11" fill="#e24b4a" font-family="sans-serif" font-weight="700">-HP</text></svg>',
+double:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#1a0600"/><line x1="12" y1="50" x2="50" y2="10" stroke="#e24b4a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="10" r="6" fill="#a32d2d"/><line x1="28" y1="50" x2="66" y2="10" stroke="#f09595" stroke-width="2.5" stroke-linecap="round"/><circle cx="66" cy="10" r="5" fill="#e24b4a"/></svg>',
+regen:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#04120b"/><path d="M50 12 Q68 12 68 28 Q68 44 50 50 Q32 44 32 28 Q32 12 50 12" fill="#0a3d22" stroke="#1eba8a" stroke-width="1.5"/><path d="M40 28 L50 18 L60 28 M50 18 L50 44" stroke="#1eba8a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+force:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#060e1a"/><ellipse cx="50" cy="30" rx="30" ry="22" fill="none" stroke="#185fa5" stroke-width="2"/><ellipse cx="50" cy="30" rx="21" ry="15" fill="none" stroke="#378add" stroke-width="1.5"/><ellipse cx="50" cy="30" rx="12" ry="8" fill="#0e2040"/><circle cx="50" cy="30" r="4" fill="#378add"/></svg>',
+bolt:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#160f00"/><polygon points="56,6 36,34 52,34 44,58 70,26 52,26" fill="#ef9f27" stroke="#854f0b" stroke-width="1.5" stroke-linejoin="round"/><line x1="16" y1="18" x2="28" y2="18" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="30" x2="25" y2="30" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg>',
+meteor:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#120404"/><circle cx="65" cy="18" r="15" fill="#a32d2d"/><circle cx="65" cy="18" r="8" fill="#e24b4a"/><line x1="65" y1="33" x2="25" y2="58" stroke="#e24b4a" stroke-width="3.5" stroke-linecap="round"/><line x1="57" y1="30" x2="16" y2="52" stroke="#f09595" stroke-width="2" stroke-linecap="round"/></svg>',
+reflect:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#060e1a"/><rect x="44" y="6" width="12" height="48" rx="3" fill="#185fa5"/><path d="M16 16 L44 30" stroke="#378add" stroke-width="2.5" fill="none"/><path d="M44 30 L16 44" stroke="#378add" stroke-width="2.5" fill="none"/><path d="M56 30 L84 16" stroke="#e24b4a" stroke-width="2.5" fill="none"/></svg>',
+phoenix:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#160c00"/><path d="M50 52 Q28 40 26 22 Q36 28 40 20 Q44 10 50 6 Q56 10 60 20 Q64 28 74 22 Q72 40 50 52Z" fill="#ef9f27"/><path d="M50 46 Q36 36 36 24 Q44 30 50 18 Q56 30 64 24 Q64 36 50 46Z" fill="#fde68a"/><circle cx="50" cy="32" r="6" fill="#854f0b"/></svg>',
+storm:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0812"/><ellipse cx="50" cy="20" rx="30" ry="11" fill="#1e1a40"/><polygon points="52,26 43,44 50,44 45,56 61,36 54,36" fill="#7f77dd" stroke="#26215c" stroke-width="1"/><polygon points="34,26 25,44 32,44 27,56 43,36 36,36" fill="#3c3489"/></svg>',
+nuke:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#120404"/><ellipse cx="50" cy="46" rx="32" ry="9" fill="#3d1010"/><ellipse cx="50" cy="37" rx="22" ry="15" fill="#a32d2d"/><ellipse cx="50" cy="24" rx="28" ry="13" fill="#e24b4a"/><ellipse cx="50" cy="17" rx="15" ry="8" fill="#a32d2d"/><ellipse cx="50" cy="12" rx="7" ry="4" fill="#501313"/></svg>',
+godshield:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#160c00"/><path d="M50 6 L74 16 L74 36 Q74 54 50 58 Q26 54 26 36 L26 16 Z" fill="#3d2800" stroke="#ef9f27" stroke-width="2"/><path d="M50 14 L66 22 L66 36 Q66 50 50 54 Q34 50 34 36 L34 22 Z" fill="#1a1000"/><path d="M42 34 L47 39 L60 24" stroke="#ef9f27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+rebirth:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#04120b"/><path d="M50 48 Q26 48 26 30 Q26 12 50 12" stroke="#0d8a60" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 12 Q74 12 74 30 Q74 48 50 48" stroke="#1eba8a" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="50,5 43,17 57,17" fill="#0d8a60"/><polygon points="50,55 57,43 43,43" fill="#1eba8a"/><circle cx="50" cy="30" r="8" fill="#0a3d22"/></svg>',
+chaos:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0812"/><circle cx="50" cy="30" r="24" fill="none" stroke="#534ab7" stroke-width="2"/><line x1="50" y1="6" x2="50" y2="54" stroke="#3c3489" stroke-width="1.5"/><line x1="26" y1="30" x2="74" y2="30" stroke="#3c3489" stroke-width="1.5"/><circle cx="50" cy="30" r="7" fill="#534ab7"/><circle cx="50" cy="30" r="3" fill="#afa9ec"/></svg>',
+void:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#030308"/><circle cx="50" cy="30" r="22" fill="#0a0812" stroke="#ff6eb4" stroke-width="1.5"/><circle cx="50" cy="30" r="14" fill="#030308" stroke="#b43a80" stroke-width="1"/><circle cx="50" cy="30" r="6" fill="#ff6eb4" opacity=".7"/><circle cx="50" cy="30" r="2" fill="#fff"/><line x1="28" y1="30" x2="14" y2="30" stroke="#ff6eb4" stroke-width="1" opacity=".5"/><line x1="72" y1="30" x2="86" y2="30" stroke="#ff6eb4" stroke-width="1" opacity=".5"/><line x1="50" y1="8" x2="50" y2="14" stroke="#ff6eb4" stroke-width="1" opacity=".5"/><line x1="50" y1="52" x2="50" y2="46" stroke="#ff6eb4" stroke-width="1" opacity=".5"/></svg>',
+soul:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#08020e"/><path d="M50 8 Q62 12 64 22 Q66 30 58 32 Q66 36 64 46 Q62 54 50 56 Q38 54 36 46 Q34 36 42 32 Q34 30 36 22 Q38 12 50 8Z" fill="#6a1a9a" stroke="#c084fc" stroke-width="1.5"/><circle cx="50" cy="24" r="5" fill="#c084fc" opacity=".8"/><circle cx="50" cy="42" r="4" fill="#c084fc" opacity=".5"/></svg>',
+timewarp:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#040e14"/><circle cx="50" cy="30" r="22" fill="none" stroke="#22d3ee" stroke-width="2"/><circle cx="50" cy="30" r="14" fill="none" stroke="#0891b2" stroke-width="1" stroke-dasharray="4 3"/><line x1="50" y1="30" x2="50" y2="14" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="30" x2="62" y2="36" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="30" r="3" fill="#22d3ee"/></svg>',
+supernova:'<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#100208"/><circle cx="50" cy="30" r="18" fill="#5b1040" stroke="#ff6eb4" stroke-width="2"/><line x1="50" y1="8" x2="50" y2="52" stroke="#ff6eb4" stroke-width="1.5" opacity=".6"/><line x1="28" y1="30" x2="72" y2="30" stroke="#ff6eb4" stroke-width="1.5" opacity=".6"/><line x1="34" y1="14" x2="66" y2="46" stroke="#ff6eb4" stroke-width="1" opacity=".4"/><line x1="66" y1="14" x2="34" y2="46" stroke="#ff6eb4" stroke-width="1" opacity=".4"/><circle cx="50" cy="30" r="7" fill="#ff6eb4"/></svg>'
+};
+
+// ═══ PLAYER AVATARS ═══
+var PFPS=[
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#1a0600"/><ellipse cx="20" cy="24" rx="10" ry="10" fill="#e24b4a"/><ellipse cx="20" cy="20" rx="7" ry="9" fill="#ef9f27"/><ellipse cx="20" cy="16" rx="3.5" ry="6" fill="#fde68a"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#160f00"/><polygon points="23,6 14,22 21,22 17,36 28,18 21,18" fill="#ef9f27" stroke="#854f0b" stroke-width="1"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#0a0812"/><path d="M26 10 Q14 12 14 20 Q14 30 24 32 Q12 30 12 20 Q12 10 24 10Z" fill="#7f77dd"/><circle cx="28" cy="12" r="2" fill="#afa9ec"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#061206"/><ellipse cx="20" cy="22" rx="10" ry="8" fill="#3b6d11"/><circle cx="16" cy="18" r="2" fill="#639922"/><circle cx="24" cy="18" r="2" fill="#639922"/><path d="M14 26 Q20 30 26 26" stroke="#1eba8a" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M12 14 L18 10 M28 14 L22 10" stroke="#639922" stroke-width="1.5" stroke-linecap="round"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#0e0e14"/><ellipse cx="20" cy="19" rx="10" ry="10" fill="#2e2e42"/><circle cx="16" cy="18" r="3" fill="#0e0e14"/><circle cx="24" cy="18" r="3" fill="#0e0e14"/><rect x="14" y="27" width="4" height="4" fill="#0e0e14"/><rect x="22" y="27" width="4" height="4" fill="#2e2e42"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#160c00"/><polygon points="20,6 23,16 34,16 25,23 28,34 20,27 12,34 15,23 6,16 17,16" fill="#ef9f27" stroke="#854f0b" stroke-width="1"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#060e1a"/><path d="M6 20 Q12 14 18 20 Q24 26 30 20 Q36 14 42 20" stroke="#378add" stroke-width="3" fill="none"/><path d="M6 26 Q12 20 18 26 Q24 32 30 26" stroke="#185fa5" stroke-width="2" fill="none"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#0a0812"/><ellipse cx="16" cy="20" rx="8" ry="9" fill="#534ab7"/><ellipse cx="28" cy="20" rx="8" ry="9" fill="#a32d2d"/><circle cx="14" cy="18" r="1.5" fill="#afa9ec"/><circle cx="18" cy="18" r="1.5" fill="#afa9ec"/><circle cx="26" cy="18" r="1.5" fill="#f09595"/><circle cx="30" cy="18" r="1.5" fill="#f09595"/></svg>'},
+{svg:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#100208"/><circle cx="20" cy="20" r="14" fill="#5b1040" stroke="#ff6eb4" stroke-width="1.5"/><circle cx="20" cy="20" r="6" fill="#ff6eb4"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg>'}
+];
+
+// ═══ OPPONENT AVATARS ═══
+var OPP_AVS=[
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#1a0600"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#e24b4a"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#a32d2d"/><circle cx="16" cy="15" r="2" fill="#501313"/><circle cx="24" cy="15" r="2" fill="#501313"/><path d="M16 20 Q20 23 24 20" stroke="#501313" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="16" height="4" rx="2" fill="#791f1f"/></svg>',
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#0a0812"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#7f77dd"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#534ab7"/><circle cx="16" cy="15" r="2" fill="#26215c"/><circle cx="24" cy="15" r="2" fill="#26215c"/><polygon points="14,8 20,3 26,8 24,12 16,12" fill="#3c3489"/></svg>',
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#04120b"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#1d9e75"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#0f6e56"/><circle cx="16" cy="15" r="2" fill="#04342c"/><circle cx="24" cy="15" r="2" fill="#04342c"/><path d="M12 9 Q20 3 28 9" stroke="#085041" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#160c00"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#ef9f27"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#854f0b"/><circle cx="16" cy="15" r="2" fill="#412402"/><circle cx="24" cy="15" r="2" fill="#412402"/><polygon points="20,3 22,9 28,9 23,13 25,19 20,15 15,19 17,13 12,9 18,9" fill="#633806"/></svg>',
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#060e1a"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#378add"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#185fa5"/><circle cx="16" cy="15" r="2" fill="#042c53"/><circle cx="24" cy="15" r="2" fill="#042c53"/><rect x="13" y="7" width="14" height="4" rx="2" fill="#0c447c"/></svg>',
+'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#120404"/><ellipse cx="20" cy="17" rx="8" ry="9" fill="#e24b4a"/><ellipse cx="20" cy="34" rx="12" ry="10" fill="#791f1f"/><circle cx="16" cy="14" r="2" fill="#501313"/><circle cx="24" cy="14" r="2" fill="#501313"/><path d="M12 10 L15 7 M28 10 L25 7" stroke="#a32d2d" stroke-width="2" stroke-linecap="round"/></svg>'
+];
+var PHONE_GUY_AV='<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#060606"/><ellipse cx="20" cy="17" rx="9" ry="10" fill="#1a1a2e"/><circle cx="16" cy="14" r="2.5" fill="#ef9f27"/><circle cx="24" cy="14" r="2.5" fill="#ef9f27"/><path d="M14 22 Q20 26 26 22" stroke="#ef9f27" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="11" y="5" width="18" height="5" rx="2.5" fill="#0e0e14" stroke="#ef9f27" stroke-width="1.5"/><ellipse cx="20" cy="34" rx="13" ry="11" fill="#0e0e14" stroke="#ef9f27" stroke-width="1"/></svg>';
+
+// ═══ NAMES ═══
+var FN=['Zara','Blaze','Kira','Rex','Nova','Finn','Jade','Axel','Luna','Dex','Vera','Cole','Mira','Zion','Lyra','Raven','Orion','Sage','Caius','Vex','Thorn','Echo','Cael','Nyx','Drake'];
+var LN=['Storm','Void','Blaze','Shadow','Crest','Fury','Vale','Ash','Night','Drake','Rune','Cross','Hex','Edge','Spark','Cain','Lore','Grim','Wraith','Null','Dusk','Iron','Flare','Zero','Tide'];
+var TITLES=['the Relentless','the Cursed','the Unstoppable','the Phantom','of the Void','of Chaos','the Destroyer','the Unknown','the Merciless','of Darkness','the Feared','the Reckless','the Wicked','of Ash','the Hollow','the Undying'];
+
+// ═══ CARDS (including Mythic) ═══
+var ALL_CARDS=[
+{id:'slash',name:'Quick Slash',type:'attack',power:12,cost:1,rarity:'common',desc:'Fast cheap hit.'},
+{id:'block',name:'Wood Shield',type:'shield',power:15,cost:1,rarity:'common',desc:'Block 15 damage.'},
+{id:'potion',name:'Potion',type:'heal',power:18,cost:2,rarity:'common',desc:'Heal 18 HP.'},
+{id:'fireball',name:'Fireball',type:'attack',power:22,cost:3,rarity:'common',desc:'Deals 22 damage.'},
+{id:'gamble',name:'Wild Card',type:'special',power:0,cost:2,rarity:'common',desc:'Random 0-40 dmg.'},
+{id:'iron',name:'Iron Shield',type:'shield',power:25,cost:2,rarity:'common',desc:'Block 25 damage.'},
+{id:'poison',name:'Poison Dart',type:'attack',power:15,cost:2,rarity:'rare',desc:'15 dmg + 8 poison/turn.'},
+{id:'drain',name:'Life Drain',type:'special',power:20,cost:4,rarity:'rare',desc:'Deal 20, steal 12 HP.'},
+{id:'double',name:'Double Strike',type:'special',power:14,cost:4,rarity:'rare',desc:'Hits twice for 14.'},
+{id:'regen',name:'Regen Orb',type:'heal',power:30,cost:3,rarity:'rare',desc:'Heal 30 HP.'},
+{id:'force',name:'Force Barrier',type:'shield',power:38,cost:4,rarity:'rare',desc:'Block 38 damage.'},
+{id:'bolt',name:'Thunder Bolt',type:'attack',power:35,cost:4,rarity:'rare',desc:'Deals 35 damage.'},
+{id:'meteor',name:'Meteor',type:'attack',power:45,cost:6,rarity:'epic',desc:'Massive hit.'},
+{id:'reflect',name:'Mirror Wall',type:'shield',power:50,cost:5,rarity:'epic',desc:'Block 50 + reflect 10.'},
+{id:'phoenix',name:'Phoenix Brew',type:'heal',power:50,cost:6,rarity:'epic',desc:'Heal 50 HP.'},
+{id:'storm',name:'Storm Surge',type:'special',power:30,cost:5,rarity:'epic',desc:'30 dmg + 10 next turn.'},
+{id:'nuke',name:'Nuke',type:'attack',power:70,cost:9,rarity:'legendary',desc:'Devastating blast.'},
+{id:'godshield',name:'God Shield',type:'shield',power:80,cost:8,rarity:'legendary',desc:'Block 80 damage.'},
+{id:'rebirth',name:'Rebirth',type:'heal',power:80,cost:8,rarity:'legendary',desc:'Heal 80 HP.'},
+{id:'chaos',name:'Chaos Nova',type:'special',power:0,cost:7,rarity:'legendary',desc:'Random 10-90 dmg!'},
+{id:'void',name:'Void Rift',type:'attack',power:110,cost:10,rarity:'mythic',desc:'Tears reality. 110 dmg.'},
+{id:'soul',name:'Soul Harvest',type:'special',power:60,cost:9,rarity:'mythic',desc:'Deal 60 & absorb 30 HP.'},
+{id:'timewarp',name:'Time Warp',type:'special',power:0,cost:8,rarity:'mythic',desc:'Skip enemy turn & heal 40.'},
+{id:'supernova',name:'Supernova',type:'attack',power:0,cost:11,rarity:'mythic',desc:'Random 50-150 dmg!'},
+{id:'behead',name:'Behead',type:'special',power:0,cost:5,rarity:'royal',desc:'5% instant kill. Upgrades boost %.',_beheadChance:0.05},
+{id:'royal_decree',name:'Royal Decree',type:'attack',power:80,cost:6,rarity:'royal',desc:'80 damage + silence enemy next turn.'},
+{id:'crown_shield',name:'Crown Shield',type:'shield',power:100,cost:7,rarity:'royal',desc:'Block 100 damage. Unbreakable.'},
+{id:'sovereign',name:'Sovereign Strike',type:'attack',power:60,cost:5,rarity:'royal',desc:'60 dmg. Ignores all shields.'}
+];
+
+// Phone Guy cards
+// ═══ GUY FAWKES MASK PET (awarded on defeating Guy Fawkes) ═══
+var GUY_FAWKES_PET={id:'gf_mask',name:"Guy Fawkes's Mask",icon:'🎭',desc:'+15 HP and +15 Shield to start every round',bonus:{startShield:15,startHPBonus:15}};
+
+// ═══ GUY FAWKES SPECIAL CARDS ═══
+var GF_CARDS=[
+  {id:'gunpowder',name:'32 Gunpowder Barrels',type:'attack',power:150,cost:8,rarity:'royal',desc:'Remember, remember — 150 explosive damage.'},
+  {id:'conspire',name:'Conspire',type:'special',power:0,cost:5,rarity:'legendary',desc:'Enemy skips next turn + 40 dmg.'},
+  {id:'treason',name:'High Treason',type:'attack',power:90,cost:7,rarity:'legendary',desc:'90 dmg. Ignores all shields.'},
+];
+ART['gunpowder']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0800"/><circle cx="20" cy="40" r="8" fill="#4a3000" stroke="#c0a060" stroke-width="1.5"/><circle cx="35" cy="40" r="8" fill="#4a3000" stroke="#c0a060" stroke-width="1.5"/><circle cx="50" cy="40" r="8" fill="#4a3000" stroke="#c0a060" stroke-width="1.5"/><circle cx="65" cy="40" r="8" fill="#4a3000" stroke="#c0a060" stroke-width="1.5"/><circle cx="80" cy="40" r="8" fill="#4a3000" stroke="#c0a060" stroke-width="1.5"/><path d="M50 30 Q50 10 60 8" stroke="#c0a060" stroke-width="1.5" fill="none"/><text x="50" y="58" font-size="6" text-anchor="middle" fill="#c0a060" font-family="serif">32 BARRELS</text></svg>';
+ART['conspire']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#080808"/><circle cx="30" cy="30" r="12" fill="#1a1a2e" stroke="#7f77dd" stroke-width="1.5"/><circle cx="70" cy="30" r="12" fill="#1a1a2e" stroke="#7f77dd" stroke-width="1.5"/><line x1="42" y1="30" x2="58" y2="30" stroke="#7f77dd" stroke-width="1.5" stroke-dasharray="4,3"/></svg>';
+ART['treason']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#080a0a"/><path d="M50 55 L20 15 L50 25 L80 15 Z" fill="#c0a060" opacity=".7"/><circle cx="50" cy="10" r="6" fill="#c0a060"/></svg>';
+
+// ═══ DR. DOOMSDAY CUSTOM CARDS ═══
+var DD_CARDS=[
+  {id:'dd_doom',name:'Doomsday Device',type:'attack',power:80,cost:6,rarity:'legendary',desc:'80 dmg + sets enemy on fire (10/turn).'},
+  {id:'dd_shield',name:'Doomsday Shield',type:'shield',power:90,cost:5,rarity:'legendary',desc:'Block 90 damage.'},
+  {id:'dd_laser',name:'Death Laser',type:'attack',power:65,cost:5,rarity:'epic',desc:'65 piercing damage.'},
+];
+ART['dd_doom']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#120406"/><polygon points="50,5 60,25 80,25 65,38 72,58 50,45 28,58 35,38 20,25 40,25" fill="#e24b4a" opacity=".85"/><circle cx="50" cy="32" r="8" fill="#120406"/><circle cx="50" cy="32" r="3" fill="#e24b4a"/></svg>';
+ART['dd_shield']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#060a12"/><path d="M50 5 L75 18 L75 38 Q75 56 50 58 Q25 56 25 38 L25 18 Z" fill="#0e2040" stroke="#e24b4a" stroke-width="2"/><text x="50" y="38" font-size="16" text-anchor="middle" fill="#e24b4a" font-family="sans-serif" font-weight="bold">90</text></svg>';
+ART['dd_laser']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#040a04"/><line x1="10" y1="30" x2="90" y2="30" stroke="#e24b4a" stroke-width="6" stroke-linecap="round" opacity=".3"/><line x1="10" y1="30" x2="90" y2="30" stroke="#ff9090" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="30" r="5" fill="#e24b4a"/></svg>';
+
+// ═══ GUY FAWKES AVATAR ═══
+var GUY_FAWKES_AV='<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#0a0a0a"/><ellipse cx="20" cy="19" rx="11" ry="12" fill="#e8e0d0"/><path d="M9 16 Q20 10 31 16" stroke="#222" stroke-width="1" fill="none"/><ellipse cx="15" cy="16" rx="3" ry="4" fill="white" stroke="#333" stroke-width="1"/><ellipse cx="25" cy="16" rx="3" ry="4" fill="white" stroke="#333" stroke-width="1"/><circle cx="15" cy="17" r="1.5" fill="#222"/><circle cx="25" cy="17" r="1.5" fill="#222"/><path d="M14 23 Q20 27 26 23" stroke="#333" stroke-width="1" fill="none"/><path d="M13 12 Q16 6 20 8 Q24 6 27 12" stroke="#222" stroke-width="1.5" fill="none"/><line x1="20" y1="8" x2="20" y2="4" stroke="#222" stroke-width="1.5"/><circle cx="20" cy="3" r="2" fill="#333"/></svg>';
+
+var PG_CARDS=[
+{id:'nuke',name:'Debt Collector',type:'attack',power:55,cost:3,rarity:'legendary',desc:'What you owe, by force.'},
+{id:'chaos',name:'Compound Interest',type:'special',power:40,cost:2,rarity:'legendary',desc:'40 dmg, grows each turn.'},
+{id:'nuke',name:'Final Notice',type:'attack',power:90,cost:8,rarity:'legendary',desc:'You had your chance.'},
+{id:'void',name:'Bankruptcy',type:'attack',power:120,cost:10,rarity:'mythic',desc:'Absolute ruin.'}
+];
+
+// ═══ SHOP ═══
+var SHOP_ITEMS=[
+{id:'rpack',name:'Rare Pack',desc:'3 random Rare cards',price:8,rarity:'rare'},
+{id:'epack',name:'Epic Pack',desc:'2 random Epic cards',price:14,rarity:'epic'},
+{id:'lpack',name:'Legendary Pack',desc:'1 Legendary card',price:35,rarity:'legendary'},
+{id:'mpack',name:'Mythic Pack',desc:'1 Mythic card (very rare)',price:60,rarity:'mythic'},
+{id:'potboost',name:'Pot Boost',desc:'+10% to current pot this round',price:5},
+{id:'hpsurge',name:'HP Surge',desc:'Start next duel at 130 HP',price:6},
+{id:'bighand',name:'Bigger Hand',desc:'Draw +2 cards next duel',price:7},
+{id:'energyup',name:'Energy Boost',desc:'+10 max energy next duel',price:9},
+{id:'rpackroyal',name:'Royal Pack',desc:'1 Royal card (rare & powerful)',price:100,rarity:'royal'}
+];
+
+var PETS=[
+{id:'cat',name:'Shadow Cat',icon:'🐱',desc:'+3 energy per round',price:15,bonus:{energyBonus:3}},
+{id:'wolf',name:'Storm Wolf',icon:'🐺',desc:'Attack cards deal +15% dmg',price:18,bonus:{atkMult:1.15}},
+{id:'owl',name:'Wise Owl',icon:'🦉',desc:'Draw 1 extra card per round',price:16,bonus:{extraDraw:1}},
+{id:'dragon',name:'Mini Dragon',icon:'🐉',desc:'+10 flat damage on all attacks',price:22,bonus:{flatAtk:10}},
+{id:'fox',name:'Trickster Fox',icon:'🦊',desc:'All card costs -1 energy',price:20,bonus:{costReduce:1}},
+{id:'bear',name:'Iron Bear',icon:'🐻',desc:'+20 to all shield cards',price:18,bonus:{shieldBonus:20}},
+{id:'snake',name:'Venom Snake',icon:'🐍',desc:'Poison deals +5 extra dmg',price:16,bonus:{poisonBonus:5}},
+{id:'phoenix',name:'Phoenix Chick',icon:'🔥',desc:'Heal cards restore +20% more',price:20,bonus:{healMult:1.2}},
+{id:'bat',name:'Night Bat',icon:'🦇',desc:'5% chance to dodge any hit',price:22,bonus:{dodgeChance:0.05}},
+{id:'turtle',name:'Ancient Turtle',icon:'🐢',desc:'Start each duel with 15 shield',price:18,bonus:{startShield:15}},
+{id:'rabbit',name:'Lucky Rabbit',icon:'🐰',desc:'+5% chance of critical hits (2x dmg)',price:24,bonus:{critChance:0.05}},
+{id:'unicorn',name:'Tiny Unicorn',icon:'🦄',desc:'Mythic & legendary cards cost -2 energy',price:30,bonus:{rareCostReduce:2}}
+];
+
+var EGGS=[
+{id:'egg_fire',name:'Fire Egg',icon:'🥚',color:'#e24b4a',desc:'Hatches a mystery creature',price:10},
+{id:'egg_ice',name:'Frost Egg',icon:'🥚',color:'#378add',desc:'Hatches a mystery creature',price:10},
+{id:'egg_dark',name:'Dark Egg',icon:'🥚',color:'#7f77dd',desc:'Hatches a mystery creature',price:10},
+{id:'egg_gold',name:'Golden Egg',icon:'🥚',color:'#ef9f27',desc:'Hatches a rare creature',price:18},
+{id:'egg_mythic',name:'Mythic Egg',icon:'🥚',color:'#ff6eb4',desc:'Exclusive mythic creatures only',price:45}
+];
+var EGG_PETS=[
+{id:'egg_phoenix',name:'Ember Phoenix',icon:'🔥',desc:'Revive once per duel with 30 HP',bonus:{revive:true}},
+{id:'egg_glacier',name:'Frost Golem',icon:'❄️',desc:'+35 to all shield cards',bonus:{shieldBonus:35}},
+{id:'egg_shadow',name:'Shadow Sprite',icon:'👻',desc:'10% dodge chance',bonus:{dodgeChance:0.10}},
+{id:'egg_titan',name:'Gold Titan',icon:'🏆',desc:'Win 20% more tokens per duel',bonus:{tokenMult:1.2}},
+{id:'egg_dragon',name:'Void Drake',icon:'🐲',desc:'All attacks +25 dmg, cost -1',bonus:{flatAtk:25,costReduce:1}},
+{id:'egg_unicorn',name:'Rainbow Unicorn',icon:'🦄',desc:'Random bonus each turn: heal, shield or energy',bonus:{randomBonus:true}},
+{id:'egg_kraken',name:'Mini Kraken',icon:'🦑',desc:'Enemy loses 3 energy per turn',bonus:{energyDrain:3}},
+{id:'egg_angel',name:'Battle Angel',icon:'👼',desc:'Heal 15 HP every turn automatically',bonus:{autoHeal:15}}
+];
+
+var TUT=[
+{title:'Welcome to Card Battle',body:'Each duel you play cards against a randomly named opponent. Both reveal cards simultaneously  -  the best strategy wins!'},
+{title:'The energy system',body:'Each round starts with energy (shown as yellow pips). Energy grows as rounds progress: Round 1 starts at 15, Round 2 at 20, Round 3 at 25, and so on. Energy only restocks at the start of each new round  -  not each turn. So plan carefully!'},
+{title:'Betting tokens',body:'Before each play phase you bet tokens. Win the duel and double your bet. Lose and the tokens are gone. If you go broke, call Phone Guy at the bottom right for a loan  -  but he charges interest.'},
+{title:'Card types',body:'Attack deals damage. Shield blocks hits. Heal restores HP. Special cards do unique things: steal HP, hit twice, or unleash random chaos. Mix and match for the best combos!'},
+{title:'Rarities',body:'Common > Rare > Epic > Legendary > Mythic. Higher rarity = more power. Buy packs in the shop, hatch eggs for mystery pets, and collect mythic cards to dominate.'},
+{title:'Pets & streaks',body:'Pets give passive bonuses every duel. Win 3 in a row for a 50% pot bonus. Eggs hatch random pets  -  sometimes incredible ones. The shop opens after every round!'}
+];
+
+var DIFFS=[
+{id:'veryeasy',name:'Very Easy',sub:'Barely any resistance',oppMult:0.2,playerBuff:0.4},
+{id:'easy',name:'Easy',sub:'A beginner fight',oppMult:0.45,playerBuff:0.2},
+{id:'medium',name:'Medium',sub:'A fair challenge',oppMult:0.85,playerBuff:0.05},
+{id:'hard',name:'Hard',sub:'Tough opponents',oppMult:1.3,playerBuff:-0.05},
+{id:'impossible',name:'Impossible',sub:'Almost unwinnable',oppMult:2.0,playerBuff:-0.2}
+];
+
+// Daily challenge rotation
+var DAILY_CHALLENGES=[
+{title:'Glass Cannon',desc:'Your attacks deal 2x damage but you start with 50 HP',mod:{playerHpMod:0.5,atkMod:2}},
+{title:'Miser\'s Run',desc:'No betting this round  -  win 30 bonus tokens for surviving',mod:{noBet:true,surviveBonus:30}},
+{title:'Energy Crisis',desc:'Max energy is halved but all cards cost 0',mod:{halfEnergy:true,freeCosts:true}},
+{title:'Underdog',desc:'Enemy starts at 150 HP. You get 50% more tokens if you win',mod:{enemyHpBoost:50,winMult:1.5}},
+{title:'Speed Round',desc:'Cards play automatically each turn  -  random selection',mod:{autoPlay:true}}
+];
+
+// ═══ GAME STATE ═══
+var G=null;
+var packRevealQueue=null;
+var eggRevealQueue=null;
+var phoneModalOpen=false;
+var collectionOpen=false;
+
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function rng(){return Math.random();}
+function shuf(a){var r=[...a];for(var i=r.length-1;i>0;i--){var j=ri(0,i);var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+function byRarity(r){return ALL_CARDS.filter(function(c){return c.rarity===r;});}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v));}
+function hasPet(id){return G.pets&&G.pets.some(function(p){return p.id===id;});}
+function getPB(field){var t=0;if(G.pets)G.pets.forEach(function(p){if(p.bonus&&p.bonus[field])t+=p.bonus[field];});return t;}
+
+// Energy: Round 1=15, Round 2=20, Round 3=25...
+function roundBaseEnergy(){return 15+(G.round-1)*5;}
+function calcMaxEnergy(){return Math.min(100,roundBaseEnergy()+getPB('energyBonus')+(G.bonusEnergy||0));}
+function effectiveCost(card){
+  var base=card.cost;
+  if(getPB('everyThirdFree')&&G.turn>0&&G.turn%3===0)return 0;
+  var reduce=getPB('costReduce');
+  if((card.rarity==='legendary'||card.rarity==='mythic')&&hasPet('unicorn'))reduce+=2;
+  if(card.rarity==='mythic')reduce+=getPB('mythicCostReduce');
+  // Unicorn egg pet
+  if(hasPet('egg_dragon')&&(card.type==='attack'))reduce+=1;
+  return Math.max(0,base-reduce);
+}
+
+// Opponent difficulty scales with round + diff setting
+function oppPoolForRound(){
+  var diff=G.diff||DIFFS[2];
+  var m=diff.oppMult;
+  var r=G.round;
+  // Weight pool by round  -  early rounds mostly commons/rares with small mythic chance
+  var pool=[];
+  // Always include some commons
+  var commons=byRarity('common');
+  var rares=byRarity('rare');
+  var epics=byRarity('epic');
+  var legends=byRarity('legendary');
+  var mythics=byRarity('mythic');
+
+  // Base pool weights by round
+  var commonW=Math.max(0, 80-r*8);
+  var rareW=Math.min(40, 20+r*5);
+  var epicW=Math.min(30, r*4);
+  var legendW=Math.min(20, Math.max(0,r*2-4));
+  var mythicW=Math.min(10, Math.max(0,(r-4)*2));
+
+  // Scale by diff
+  if(m<0.5){commonW=90;rareW=10;epicW=0;legendW=0;mythicW=0;}
+  else if(m<0.8){commonW=Math.max(0,commonW+20);mythicW=0;legendW=0;}
+  else if(m>1.5){commonW=0;rareW=10;epicW=20;legendW=40;mythicW=30;}
+
+  for(var i=0;i<commonW;i++)pool.push(commons[ri(0,commons.length-1)]);
+  for(var i=0;i<rareW;i++)pool.push(rares[ri(0,rares.length-1)]);
+  for(var i=0;i<epicW;i++)pool.push(epics[ri(0,epics.length-1)]);
+  for(var i=0;i<legendW;i++)pool.push(legends[ri(0,legends.length-1)]);
+  for(var i=0;i<mythicW;i++)pool.push(mythics[ri(0,mythics.length-1)]);
+  if(!pool.length)pool=commons;
+  return pool;
+}
+
+function playerDraw(n,bonus){
+  var extra=(bonus||0)+getPB('extraDraw');
+  return shuf(G.collection).slice(0,Math.min(n+extra,G.collection.length));
+}
+
+function newOpponent(){
+  var fn=FN[ri(0,FN.length-1)];
+  var ln=LN[ri(0,LN.length-1)];
+  var title=TITLES[ri(0,TITLES.length-1)];
+  return {name:fn+' '+ln,title:title,full:fn+' '+ln+' '+title,avIdx:ri(0,OPP_AVS.length-1)};
+}
+
+// ═══ INIT ═══
+function init(){
+  var dailyIdx=Math.floor(Date.now()/86400000)%DAILY_CHALLENGES.length;
+  G={
+    screen:'setup',playerName:'',pfpIdx:0,
+    round:1,phase:'bet',
+    playerHP:100,enemyHP:100,maxHP:100,
+    pShield:0,eShield:0,
+    tokens:20,pot:0,bet:5,
+    energy:15,maxEnergy:15,bonusEnergy:0,
+    sel:null,hand:[],eHand:[],pField:null,eField:null,
+    turn:1,poisonP:0,poisonE:0,stormNext:0,
+    gameOver:false,winner:null,maxEnemyHP:100,
+    streak:0,bestStreak:0,score:0,wins:0,losses:0,
+    collection:shuf(byRarity('common')).slice(0,6),
+    pets:[],
+    bonusHP:false,bonusHand:false,
+    shopMsg:'',playingAnim:false,
+    tutStep:0,diff:null,opponent:null,
+    stageMsg:'',stagePC:null,stageEC:null,
+    loan:null,
+    loanCount:0,
+    isPhoneGuyBattle:false,
+    pgDefeats:0,
+    beatenDrDoomsday:false,
+    beatenGuyFawkes:false,
+    dailyChallenge:DAILY_CHALLENGES[dailyIdx],
+    dailyActive:false,dailyDone:false,
+    potMult:1,
+    revived:false,
+    bounty:null,
+    bountyProgress:0,
+    bountyDone:false,
+    settings:{tipsOn:true,soundOn:false},
+    codes:[],
+    lastEarned:0,
+    playedMythic:false,
+    beatenPhoneGuy:false,
+    achievements:[],
+    casinoUsed:false,casinoMsg:'',casinoBet:5,slotSpinning:false,slotResult:null
+  };
+  render();
+}
+
+// ═══ LOAN ═══
+function canGetLoan(){return !G.isPhoneGuyBattle&&G.tokens<4&&(!G.loan||G.loan.paid);}
+function hasDebt(){return G.loan&&!G.loan.paid;}
+function takeLoan(){
+  var loanNum=(G.loanCount||0)+1;
+  var amt=30+loanNum*20; // 30, 50, 70, 90... grows each time
+  var interestRate=0.6+loanNum*0.2; // 60%, 80%, 100%... grows each time
+  var interest=Math.round(amt*interestRate);
+  G.loan={amount:amt,interest:interest,total:amt+interest,deadline:G.round+3,paid:false,loanNum:loanNum};
+  G.loanCount=loanNum;
+  G.tokens+=amt;G.tookLoan=true;phoneModalOpen=false;
+  checkAchievements();render();
+}
+function payLoan(){
+  if(!G.loan||G.loan.paid||G.tokens<G.loan.total)return;
+  G.tokens-=G.loan.total;G.loan.paid=true;render();
+}
+function checkLoanDefault(){
+  if(G.loan&&!G.loan.paid&&G.round>G.loan.deadline){
+    G.isPhoneGuyBattle=true;
+  }
+}
+
+// ═══ SCREENS ═══
+function startGame(){
+  var inp=document.getElementById('nameInp');
+  if(!inp||!inp.value.trim())return;
+  G.playerName=inp.value.trim();
+  G.screen='know';render();
+}
+function goTut(){G.screen='tutorial';G.tutStep=0;render();}
+function tutNext(){G.tutStep++;if(G.tutStep>=TUT.length)G.screen='difficulty';render();}
+function tutBack(){G.tutStep=Math.max(0,G.tutStep-1);render();}
+function skipTut(){G.screen='difficulty';render();}
+function pickDiff(id){
+  G.diff=DIFFS.find(function(d){return d.id===id;});
+  showBanner(function(){beginRound();});
+}
+function showBanner(cb){G.screen='banner';render();setTimeout(cb,2200);}
+
+function beginRound(){
+  checkLoanDefault();
+  if(G.isPhoneGuyBattle){startPhoneGuyBattle();return;}
+  // Check for boss encounters
+  var ddRound=[20,21,22,23,24,25].includes(G.round);
+  var gfRound=[50,51,52,53,54,55].includes(G.round);
+  if(ddRound&&!G.beatenDrDoomsday){
+    startDrDoomsday();return;
+  }
+  if(gfRound&&!G.beatenGuyFawkes){
+    startGuyFawkes();return;
+  }
+  G.opponent=newOpponent();
+  var startHP=G.bonusHP?130:100;
+  if(G.dailyActive&&G.dailyChallenge.mod.playerHpMod)startHP=Math.round(startHP*G.dailyChallenge.mod.playerHpMod);
+  G.playerHP=startHP;G.maxHP=startHP;G.bonusHP=false;
+  var baseEnemyHP=100+Math.floor(G.round/5)*10;
+  G.enemyHP=baseEnemyHP;G.maxEnemyHP=baseEnemyHP;
+  if(G.dailyActive&&G.dailyChallenge.mod.enemyHpBoost){G.enemyHP+=G.dailyChallenge.mod.enemyHpBoost;G.maxEnemyHP=G.enemyHP;}
+  G.pShield=0;G.eShield=0;
+  G.pShield=getPB('startShield');
+  if(getPB('startHPBonus'))G.playerHP=Math.min(G.maxHP,G.playerHP+getPB('startHPBonus'));
+  G.pot=0;G.bet=Math.min(5,G.tokens);
+  G.potMult=1;
+  G.revived=false;
+  G._healedThisRound=false;
+  G._lowestHP=G.playerHP||100;
+  G._tookDamage=false;
+  rollNewBounty();
+  G.hand=playerDraw(5,G.bonusHand?2:0);G.bonusHand=false;
+  G.eHand=shuf(oppPoolForRound()).slice(0,4);
+  G.pField=null;G.eField=null;
+  G.gameOver=false;G.winner=null;
+  G.poisonP=0;G.poisonE=0;G.stormNext=0;
+  G.phase=G.dailyActive&&G.dailyChallenge.mod.noBet?'play':'bet';
+  G.turn=1;G.sel=null;
+  G.stageMsg='';G.stagePC=null;G.stageEC=null;
+  // Set energy for this round
+  G.maxEnergy=calcMaxEnergy();
+  if(G.dailyActive&&G.dailyChallenge.mod.halfEnergy)G.maxEnergy=Math.max(5,Math.floor(G.maxEnergy/2));
+  G.energy=G.maxEnergy;
+  G.screen='duel';render();
+}
+
+function startPhoneGuyBattle(){
+  var pgDefeats=G.pgDefeats||0;
+  var pgHP=350+pgDefeats*100; // gets harder each time
+  var pgShield=50+pgDefeats*25;
+  G.opponent={name:'Phone Guy',title:'Loan Shark'+(pgDefeats>0?' (Angrier)':''),avIdx:-1};
+  G.playerHP=100;G.maxHP=100;G.enemyHP=pgHP;G.maxEnemyHP=pgHP;
+  G.pShield=0;G.eShield=pgShield;G.pot=0;G.bet=0;G.potMult=1;G.revived=false;
+  G.hand=playerDraw(5,0);
+  // PG uses stronger cards late game
+  var pgPool=pgDefeats>=2?PG_CARDS.concat(ALL_CARDS.filter(function(cd){return cd.rarity==='mythic'||cd.rarity==='legendary';})):PG_CARDS;
+  G.eHand=shuf(pgPool).slice(0,4);
+  G.pField=null;G.eField=null;
+  G.gameOver=false;G.winner=null;
+  G.poisonP=0;G.poisonE=0;G.stormNext=0;
+  G.phase='play';G.turn=1;G.sel=null;
+  G.stageMsg='';G.stagePC=null;G.stageEC=null;
+  G.maxEnergy=calcMaxEnergy();G.energy=G.maxEnergy;
+  G.screen='duel';render();
+}
+
+function confirmBet(){
+  if(G.bet<1||G.bet>G.tokens)return;
+  G.tokens-=G.bet;
+  G.pot=G.bet*2;
+  if(G.potMult!==1)G.pot=Math.round(G.pot*G.potMult);
+  G.phase='play';render();
+}
+
+function selCard(i){
+  if(G.phase!=='play'||G.playingAnim)return;
+  var c=G.hand[i];
+  var cost=G.dailyActive&&G.dailyChallenge.mod.freeCosts?0:effectiveCost(c);
+  if(cost>G.energy)return;
+  G.sel=(G.sel===i?null:i);render();
+}
+
+function spawnFloater(pctX,y,txt,type){
+  var stage=document.querySelector('.stage');
+  if(!stage)return;
+  var f=document.createElement('div');
+  f.className='floater '+type;
+  f.innerText=txt;
+  f.style.left=(stage.offsetWidth*pctX)+'px';
+  f.style.top=y+'px';
+  stage.appendChild(f);
+  setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},950);
+}
+
+function playCard(){
+  if(G.sel===null||G.playingAnim)return;
+  var card=G.hand[G.sel];
+  var cost=G.dailyActive&&G.dailyChallenge.mod.freeCosts?0:effectiveCost(card);
+  if(cost>G.energy)return;
+  G.playingAnim=true;
+  G.energy-=cost;
+  if(card.rarity==='mythic')G.playedMythic=true;
+  G.pField=card;G.hand.splice(G.sel,1);G.sel=null;
+  var pool=G.isPhoneGuyBattle?PG_CARDS:shuf(oppPoolForRound());
+  var ec=pool[ri(0,pool.length-1)];
+  G.eField=ec;G.stagePC=card;G.stageEC=ec;G.stageMsg='';
+  render();
+  setTimeout(function(){G.playingAnim=false;resolveRound();},600);
+}
+
+function resolveRound(){
+  var p=G.pField,e=G.eField;
+  var diff=G.diff||DIFFS[2];
+  var em=diff.oppMult;
+
+  if(G.poisonP>0){G.playerHP-=G.poisonP;spawnFloater(.12,20,'-'+G.poisonP,'dmg');}
+  if(G.poisonE>0){G.enemyHP-=G.poisonE;spawnFloater(.78,20,'-'+G.poisonE,'dmg');}
+  if(G.stormNext>0){G.enemyHP-=G.stormNext;spawnFloater(.78,36,'-'+G.stormNext,'dmg');G.stormNext=0;}
+
+  // Auto-heal pet (egg)
+  if(getPB('autoHeal')){G.playerHP=Math.min(G.maxHP,G.playerHP+getPB('autoHeal'));spawnFloater(.12,55,'+'+getPB('autoHeal'),'heal');}
+
+  var pDmg=0,eDmg=0,pH=0;
+  var pb=diff.playerBuff||0;
+  var dailyAtkMod=G.dailyActive&&G.dailyChallenge.mod.atkMod?G.dailyChallenge.mod.atkMod:1;
+
+  // Player effects
+  if(p.type==='attack'){
+    pDmg=Math.round(p.power*(1+pb)*dailyAtkMod);
+    pDmg+=getPB('flatAtk');
+    if(getPB('atkMult'))pDmg=Math.round(pDmg*getPB('atkMult'));
+    // crit check
+    if(getPB('critChance')&&rng()<getPB('critChance')){pDmg*=2;spawnFloater(.4,18,'CRIT!','energy');}
+  }
+  if(p.type==='special'){
+    if(p.id==='double'){pDmg=Math.round(p.power*2*(1+pb)*dailyAtkMod);if(getPB('atkMult'))pDmg=Math.round(pDmg*getPB('atkMult'));}
+    else if(p.id==='drain'){pDmg=Math.round(20*(1+pb));pH=12;}
+    else if(p.id==='gamble'){pDmg=Math.round(ri(0,40)*(1+pb)*dailyAtkMod);}
+    else if(p.id==='storm'){pDmg=Math.round(30*(1+pb)*dailyAtkMod);G.stormNext=10;}
+    else if(p.id==='chaos'){pDmg=Math.round(ri(10,90)*(1+pb)*dailyAtkMod);}
+    else if(p.id==='behead'){
+      var killChance=p._beheadChance||0.05;
+      // Guy Fawkes weakness: double behead %
+      if(G.opponent&&G.opponent.name==='Guy Fawkes'&&killChance<1)killChance*=2;
+      if(Math.random()<killChance){G.enemyHP=0;pDmg=0;spawnFloater(.55,10,'BEHEADED!','dmg');}
+      else pDmg=0;
+    }
+    else if(p.id==='soul'){pDmg=60;pH=30;}
+    else if(p.id==='timewarp'){pH=40;eDmg=-1;}// -1 = skip
+    else if(p.id==='supernova'){pDmg=Math.round(ri(50,150)*(1+pb)*dailyAtkMod);}
+    else{pDmg=Math.round((p.power||0)*(1+pb)*dailyAtkMod);}
+  }
+  if(p.type==='heal'){pH+=(p.power||0);if(getPB('healMult'))pH=Math.round(pH*getPB('healMult'));}
+  if(p.type==='shield'){var sb=getPB('shieldBonus');G.pShield+=((p.power||0)+sb);}
+  if(p.id==='poison')G.poisonE+=8+getPB('poisonBonus')+(G.poisonBonusDmg||0);
+  if(p.id==='dd_doom')G.poisonE+=10; // fire DoT
+  if(p.id==='reflect'){G.pShield+=50;pDmg+=10;}
+
+  // Dodge check
+  var dodged=false;
+  if(getPB('dodgeChance')&&rng()<getPB('dodgeChance')){dodged=true;spawnFloater(.12,38,'DODGE!','block');}
+
+  // Enemy effects (unless timewarp)
+  if(eDmg!==-1){
+    if(e.type==='attack')eDmg=Math.round((e.power||0)*em);
+    if(e.type==='special'){
+      if(e.id==='double')eDmg=Math.round((e.power||0)*2*em);
+      else if(e.id==='drain')eDmg=Math.round(20*em);
+      else if(e.id==='gamble')eDmg=Math.round(ri(0,40)*em);
+      else if(e.id==='chaos')eDmg=Math.round(ri(10,90)*em);
+      else if(e.id==='supernova')eDmg=Math.round(ri(50,150)*em);
+      else if(e.id==='soul')eDmg=Math.round(60*em);
+      else eDmg=Math.round((e.power||0)*em);
+    }
+    if(e.type==='shield')G.eShield+=Math.round((e.power||0)*em);
+  }else{eDmg=0;}
+
+  // Sovereign Strike and Void Wraith ignore shields
+  var ignoreEnemy=(p.id==='sovereign')||getPB('ignoreShield');
+  if(ignoreEnemy)G.eShield=0;
+  var apDmg=dodged?0:Math.max(0,eDmg-G.pShield);G.pShield=Math.max(0,G.pShield-eDmg);
+  var aeDmg=Math.max(0,pDmg-G.eShield);G.eShield=Math.max(0,G.eShield-pDmg);
+  if(G.godMode){apDmg=0;aeDmg=G.enemyHP;}
+  if(G.godMode){apDmg=0;if(aeDmg>0)aeDmg=G.enemyHP;}
+  G.playerHP=clamp(G.playerHP-apDmg+pH,0,G.maxHP);
+  G.enemyHP=clamp(G.enemyHP-aeDmg,0,999);
+  G._totalDmgDealt=(G._totalDmgDealt||0)+aeDmg;
+  G._totalDmgTaken=(G._totalDmgTaken||0)+apDmg;
+  applyMythicPetEffects(apDmg,pDmg);
+  if(apDmg>0)G._tookDamage=true;
+  if(pH>0)G._healedThisRound=true;
+  if(G.playerHP<(G._lowestHP||G.maxHP))G._lowestHP=G.playerHP;
+
+  setTimeout(function(){
+    if(aeDmg>0)spawnFloater(.75,16,'-'+aeDmg,'dmg');
+    if(apDmg>0&&!dodged)spawnFloater(.08,16,'-'+apDmg,'dmg');
+    if(pH>0)spawnFloater(.08,36,'+'+pH,'heal');
+    if(p.type==='shield')spawnFloater(.08,52,'shield!','block');
+    if(eDmg===-1)spawnFloater(.5,16,'SKIPPED!','block');
+  },80);
+
+  var msgs=[];
+  if(aeDmg>0)msgs.push('Hit for '+aeDmg);
+  if(apDmg>0&&!dodged)msgs.push('Took '+apDmg);
+  else if(dodged)msgs.push('Dodged!');
+  if(pH>0)msgs.push('Healed '+pH);
+  if(p.type==='shield')msgs.push('Shield +'+(p.power||0));
+  G.stageMsg=msgs.join(' · ');
+
+  G.pField=null;G.eField=null;
+  // Refill hand (NOT energy  -  energy only refills each round)
+  // Smart hand refill: guarantee at least one attack/special card
+  if(G.hand.length<5){
+    var needed=5-G.hand.length;
+    var extras=playerDraw(needed);
+    G.hand.push.apply(G.hand,extras);
+  }
+  var hasOffense=G.hand.some(function(cd){return cd.type==='attack'||cd.type==='special';});
+  if(!hasOffense&&G.hand.length>0){
+    // Replace last card in hand with a guaranteed attack/special from collection
+    var offensePool=G.collection.filter(function(cd){return cd.type==='attack'||cd.type==='special';});
+    if(!offensePool.length)offensePool=ALL_CARDS.filter(function(cd){return cd.type==='attack'||cd.type==='special';});
+    var pick=offensePool[ri(0,offensePool.length-1)];
+    G.hand[G.hand.length-1]=pick;
+  }
+  G.eHand=G.isPhoneGuyBattle?shuf(PG_CARDS).slice(0,4):shuf(oppPoolForRound()).slice(0,4);
+  G.turn++;
+
+  checkEnd();
+  checkAchievements();
+  if(!G.gameOver)G.phase='play';
+  render();
+}
+
+function checkEnd(){
+  if(G.playerHP<=0){
+    // Revive pet check
+    if(getPB('revive')&&!G.revived){
+      G.revived=true;G.playerHP=30;
+      spawnFloater(.2,40,'REVIVED!','heal');
+      return;
+    }
+  }
+  if(G.playerHP<=0&&G.enemyHP<=0)endGame('draw');
+  else if(G.enemyHP<=0)endGame('win');
+  else if(G.playerHP<=0)endGame('lose');
+}
+
+function endGame(result){
+  G.gameOver=true;G.winner=result;
+  if(G.isPhoneGuyBattle){
+    if(result==='win'){G.loan={paid:true};G.pgDefeats=(G.pgDefeats||0)+1;var pgBonus=40+((G.pgDefeats-1)*20);G.tokens+=pgBonus;G.isPhoneGuyBattle=false;G.beatenPhoneGuy=true;}
+    else{var penalty=25+(G.pgDefeats||0)*10;G.tokens=Math.max(0,G.tokens-penalty);}
+    return;
+  }
+  if(G.opponent&&G.opponent.isDrDoomsday){
+    if(result==='win'){G.beatenDrDoomsday=true;G.tokens+=80;G.score+=500;}
+    return;
+  }
+  if(G.opponent&&G.opponent.isGuyFawkes){
+    if(result==='win'){G.beatenGuyFawkes=true;G.guyFawkesWon=true;G.tokens+=200;G.score+=1000;
+      // Give Guy Fawkes mask pet + gunpowder card
+      if(!G.pets.some(function(p){return p.id===GUY_FAWKES_PET.id;}))G.pets.push(GUY_FAWKES_PET);
+      // Add 32 Gunpowder Barrels to collection
+      G.collection.push(GF_CARDS[0]);
+    }
+    return;
+  }
+  var bonus=G.streak>=3?Math.floor(G.pot*.5):0;
+  if(result==='win'){
+    G.wins++;G.streak++;G.bestStreak=Math.max(G.streak,G.bestStreak);
+    checkBounty();
+    var earned=G.pot+bonus;
+    if(getPB('tokenMult'))earned=Math.round(earned*getPB('tokenMult'));
+    if(G.dailyActive&&G.dailyChallenge.mod.winMult)earned=Math.round(earned*G.dailyChallenge.mod.winMult);
+    if(G.dailyActive&&G.dailyChallenge.mod.surviveBonus)earned+=G.dailyChallenge.mod.surviveBonus;
+    G.tokens+=earned;
+    G.score+=100+G.streak*20+bonus;
+    G.dailyDone=true;
+  }else if(result==='draw'){
+    var h=Math.floor(G.pot/2);G.tokens+=h;G.streak=0;G.score+=20;
+  }else{
+    G.losses++;G.streak=0;
+  }
+}
+
+function goShop(){
+  saveAccount();
+  if(G.round>0&&G.round%5===0){
+    var casinoNum=Math.floor(G.round/5); // 1st casino at round 5, 2nd at 10, etc
+    var isBlackjack=casinoNum%3===0; // every 3rd casino is blackjack (rounds 15,30,45)
+    G.screen='casino';
+    G.casinoUsed=false;G.casinoMsg='';G.casinoBet=5;
+    G.slotSpinning=false;G.slotResult=null;
+    G.isBlackjack=isBlackjack;
+    G.bjCards=null;G.bjDealerCards=null;G.bjStood=false;G.bjDone=false;
+  }else{G.screen='shop';G.shopMsg='';}
+  render();
+}
+
+function buyItem(id){
+  if(id==='egg_fire'||id==='egg_ice'||id==='egg_dark'||id==='egg_gold'||id==='egg_mythic'){hatchEgg(id);return;}
+  if(id.startsWith('pet_')){buyPet(id.replace('pet_',''));return;}
+  var item=SHOP_ITEMS.find(function(i){return i.id===id;});
+  if(!item||G.tokens<item.price){G.shopMsg='Not enough tokens!';render();return;}
+  G.tokens-=item.price;
+  if(id==='rpack'){openPack('rare',3);}
+  else if(id==='epack'){openPack('epic',2);}
+  else if(id==='lpack'){openPack('legendary',1);}
+  else if(id==='mpack'){openPack('mythic',1);}
+  else if(id==='rpackroyal'){openPack('royal',1);}
+  else if(id==='potboost'){G.potMult=1.1;G.shopMsg='Pot Boost active  -  10% extra this round!';}
+  else if(id==='hpsurge'){G.bonusHP=true;G.shopMsg='HP Surge ready for next duel!';}
+  else if(id==='bighand'){G.bonusHand=true;G.shopMsg='Bigger Hand ready!';}
+  else if(id==='energyup'){G.bonusEnergy=(G.bonusEnergy||0)+10;G.shopMsg='+10 Max Energy next duel!';}
+  render();
+}
+
+function openPack(rarity,count){
+  var pool=byRarity(rarity);
+  if(rarity==='mythic'&&pool.length===0)pool=byRarity('legendary');
+  var cards=shuf(pool).slice(0,Math.min(count,pool.length));
+  // Duplicate detection
+  var price={common:0,rare:8,epic:14,legendary:35,mythic:60}[rarity]||0;
+  var perCard=count>0?Math.floor(price/count):0;
+  var totalRefund=0;
+  cards.forEach(function(card){
+    var isDup=G.collection.some(function(owned){return owned.id===card.id;});
+    if(isDup){var refund=Math.floor(perCard/2);totalRefund+=refund;card._isDuplicate=true;card._refund=refund;}
+    else{card._isDuplicate=false;}
+  });
+  if(totalRefund>0)G.tokens+=totalRefund;
+  G.collection.push.apply(G.collection,cards);
+  packRevealQueue={cards:cards,rarity:rarity,totalRefund:totalRefund};
+  render();
+}
+
+function closePackReveal(){packRevealQueue=null;G.shopMsg='Cards added to collection!';render();}
+
+function hatchEgg(eggId){
+  var egg=EGGS.find(function(e){return e.id===eggId;});
+  if(!egg||G.tokens<egg.price){G.shopMsg='Not enough tokens!';render();return;}
+  G.tokens-=egg.price;
+  var pool;
+  if(eggId==='egg_fire')pool=[EGG_PETS[0],EGG_PETS[4]];
+  else if(eggId==='egg_ice')pool=[EGG_PETS[1],EGG_PETS[6]];
+  else if(eggId==='egg_dark')pool=[EGG_PETS[2],EGG_PETS[5]];
+  else if(eggId==='egg_gold')pool=[EGG_PETS[3],EGG_PETS[4]];
+  else if(eggId==='egg_mythic')pool=MYTHIC_EGG_PETS;
+  else pool=EGG_PETS;
+  var pet=pool[ri(0,pool.length-1)];
+  var isDupPet=G.pets.some(function(p){return p.id===pet.id;});
+  var dupRefund=0;
+  if(isDupPet){dupRefund=Math.floor(egg.price/2);G.tokens+=dupRefund;}
+  else{G.pets.push(pet);}
+  eggRevealQueue={egg:egg,pet:pet,isDup:isDupPet,dupRefund:dupRefund};
+  render();
+}
+function closeEggReveal(){eggRevealQueue=null;G.shopMsg='';render();}
+
+function buyPet(id){
+  var pet=PETS.find(function(p){return p.id===id;});
+  if(!pet||G.tokens<pet.price){G.shopMsg='Not enough tokens!';render();return;}
+  if(G.pets.some(function(p){return p.id===id;})){G.shopMsg='Already own this pet!';render();return;}
+  G.tokens-=pet.price;G.pets.push(pet);
+  G.shopMsg=pet.icon+' '+pet.name+' joined your team!';render();
+}
+
+function doneShop(){
+  G.round++;
+  showBanner(function(){beginRound();});
+}
+function doneCasino(){
+  G.round++;
+  showBanner(function(){beginRound();});
+}
+
+function fold(){G.streak=0;G.tokens+=Math.floor(G.bet*.5);G.pot=0;G.phase='bet';G.energy=G.maxEnergy;G.foldedThisRound=true;render();}
+
+function activateDaily(){
+  if(G.dailyDone){G.shopMsg='Daily challenge already completed today!';render();return;}
+  G.dailyActive=!G.dailyActive;
+  G.shopMsg=G.dailyActive?'Daily challenge activated! It applies from next duel.':'Daily challenge deactivated.';render();
+}
+
+// ═══ RENDER HELPERS ═══
+function pct(v,mx){return clamp(v/mx*100,0,100).toFixed(1)+'%';}
+
+function pipBar(current,max){
+  var pips='';
+  var show=Math.min(max,20);
+  for(var i=0;i<show;i++)pips+='<div class="pip'+(i<current?' on':'')+'"></div>';
+  if(max>20)pips+='<span style="font-size:10px;color:var(--text3)">…</span>';
+  return pips;
+}
+
+function cardCostPips(c){
+  var cost=effectiveCost(c);
+  var pips='';
+  for(var i=0;i<Math.min(cost,12);i++)pips+='<span class="cpip'+(i<G.energy?'':' off')+'"></span>';
+  return '<div class="card-cost-pips">'+pips+'</div>';
+}
+
+function cardHTML(c,idx,clickable){
+  var sel=G.sel===idx;
+  var cost=effectiveCost(c);
+  var afford=cost<=G.energy&&G.phase==='play';
+  var dis=(clickable&&!afford)?'cdis':'';
+  var anim=(sel&&G.playingAnim)?'throwing':'';
+  var oc=clickable?'onclick="selCard('+idx+')"':'';
+  var tc={attack:'#e24b4a',shield:'#378add',heal:'#1eba8a',special:'#7f77dd'}[c.type]||'#999';
+  var lvl=c._lvl||0;
+  var lvlBadge=lvl>0?'<div class="card-level-badge lvl'+(lvl+1)+'">Lv '+(lvl+1)+'</div>':'';
+  var royalGlow=c.rarity==='royal'?'box-shadow:0 0 8px rgba(192,160,96,.35);':'';
+  return '<div class="card r-'+c.rarity+' '+(sel?'csel':'')+' '+dis+' '+anim+'" '+oc+' style="'+royalGlow+'position:relative">'
+    +lvlBadge
+    +'<svg class="card-art" viewBox="0 0 100 60">'+(ART[c.id]||'').replace('<svg viewBox="0 0 100 60">','').replace('</svg>','')+'</svg>'
+    +'<div class="card-body">'
+    +'<div class="card-top"><span class="card-rar">'+c.rarity.toUpperCase()+'</span><span style="font-size:8px;color:'+tc+'">'+c.type.toUpperCase()+'</span></div>'
+    +'<div class="card-name">'+c.name+'</div>'
+    +'<div class="card-stats-row"><span class="card-pow">'+(c.id==='gamble'||c.id==='chaos'||c.id==='supernova'?'?':c.power||0)+'</span>'+cardCostPips(c)+'</div>'
+    +'<div class="card-desc">Cost: '+cost+' energy · '+c.desc+'</div>'
+    +'</div></div>';
+}
+
+function miniCard(c){
+  if(!c)return '<div class="stage-card" style="opacity:.2"><div style="font-size:9px;color:var(--text3);padding:4px;text-align:center"> - </div></div>';
+  return '<div class="stage-card"><svg viewBox="0 0 100 60" style="width:100%;height:40px">'+(ART[c.id]||'').replace('<svg viewBox="0 0 100 60">','').replace('</svg>','')+'</svg><div class="stage-card-name">'+c.name+'</div></div>';
+}
+
+function pfpSVG(idx){
+  if(idx===-1)return '<div class="pfp">'+PHONE_GUY_AV+'</div>';
+  return '<div class="pfp">'+(PFPS[idx]||PFPS[0]).svg+'</div>';
+}
+function oppAv(avIdx){
+  if(avIdx===-1)return '<div class="pfp">'+PHONE_GUY_AV+'</div>';
+  if(avIdx===-2)return '<div class="pfp">'+GUY_FAWKES_AV+'</div>';
+  return '<div class="pfp">'+OPP_AVS[avIdx%OPP_AVS.length]+'</div>';
+}
+
+// ═══ PACK REVEAL OVERLAY ═══
+function renderPackOverlay(){
+  var p=packRevealQueue;
+  var rarColor={common:'#666',rare:'var(--blue)',epic:'var(--purple)',legendary:'var(--amber)',mythic:'var(--mythic)'};
+  var rarName=p.rarity.charAt(0).toUpperCase()+p.rarity.slice(1);
+  var cardsHTML=p.cards.map(function(c,i){
+    var delay=i===1?' delay1':i===2?' delay2':'';
+    var artSvg='<svg viewBox="0 0 100 60" class="pack-card-art">'+(ART[c.id]||'').replace('<svg viewBox="0 0 100 60">','').replace('</svg>','')+'</svg>';
+    return '<div class="pack-card-wrap">'
+      +(c._isDuplicate?'<div style="font-size:10px;color:var(--amber);font-weight:700;margin-bottom:2px;animation:bIn .3s ease both">♻ DUPLICATE +'+c._refund+' tokens back</div>':'')
+      +'<div class="pack-card-reveal"><div class="pack-card-inner'+delay+'">'
+      +'<div class="pack-card-front r-'+c.rarity+(c._isDuplicate?' dup-card':'')+'">'
+      +artSvg
+      +'<div class="pack-card-body">'
+      +'<div class="pack-card-rar r-'+c.rarity+'">'+c.rarity.toUpperCase()+'</div>'
+      +'<div class="pack-card-name">'+c.name+'</div>'
+      +'<div class="pack-card-desc">'+c.desc+'</div>'
+      +'</div><div class="pack-shine"></div></div></div></div>'
+      +'</div>';
+  }).join('');
+  return '<div class="pack-overlay">'
+    +'<div class="pack-title" style="color:'+rarColor[p.rarity]+'">'+rarName+' Pack!</div>'
+    +'<div class="pack-sub">You received '+p.cards.length+' new card'+(p.cards.length>1?'s':'')+'</div>'
+    +'<div class="pack-cards">'+cardsHTML+'</div>'
+    +'<button class="btn-primary" onclick="closePackReveal()" style="font-size:15px;padding:10px 30px">Add to collection</button>'
+    +'</div>';
+}
+
+// ═══ MAIN RENDER ═══
+function render(){
+  var root=document.getElementById('root');
+
+  // Pack reveal overlay takes priority
+  if(packRevealQueue){root.innerHTML=renderPackOverlay();return;}
+
+  // Settings overlay
+  if(settingsOpen){root.innerHTML=renderSettings();return;}
+
+  // Egg reveal overlay
+  if(eggRevealQueue){root.innerHTML=renderEggReveal();return;}
+
+  // Collection overlay
+  if(collectionOpen){root.innerHTML=renderCollectionModal();return;}
+
+  // Phone button
+  var phoneBtn=document.getElementById('phoneBtn');
+  if(!phoneBtn){
+    phoneBtn=document.createElement('div');
+    phoneBtn.id='phoneBtn';
+    phoneBtn.className='phone-btn';
+    phoneBtn.onclick=function(){phoneModalOpen=true;render();};
+    document.getElementById('app').appendChild(phoneBtn);
+  }
+  var showPhone=G.screen==='duel'&&!G.gameOver;
+  phoneBtn.style.display=showPhone?'flex':'none';
+  phoneBtn.className='phone-btn'+(canGetLoan()?' broke':hasDebt()?' debt':'');
+  phoneBtn.innerHTML='📞';
+
+  if(phoneModalOpen){
+    var lc='';
+    if(G.loan&&!G.loan.paid){
+      lc='<div class="loan-box"><strong>Loan outstanding: '+G.loan.total+' tokens</strong><br>Due by Round '+G.loan.deadline+'.</div>';
+      if(G.tokens>=G.loan.total)lc+='<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="payLoan()">Repay '+G.loan.total+' tokens</button>';
+      else lc+='<p style="font-size:11px;color:var(--text3)">Need '+(G.loan.total-G.tokens)+' more to repay.</p>';
+    }else{
+      if(canGetLoan()){
+        lc='<p>Loan you 30 tokens. Owe 48 back in 3 rounds. Miss the deadline and he shows up in person.</p>'
+          +'<button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="takeLoan()">Take the loan</button>';
+      }else{
+        lc='<p style="font-size:12px;color:var(--text2)">You have enough tokens. Phone Guy doesn\'t pick up for solvent players.</p>';
+      }
+    }
+    root.innerHTML='<div class="modal-overlay"><div class="modal-box">'
+      +'<div style="font-size:48px;margin-bottom:.5rem">📞</div>'
+      +'<h2>Phone Guy</h2>'
+      +'<p style="font-style:italic;font-size:11px;margin-bottom:.75rem">"Yeah, hi. I can help  -  but you WILL pay me back. With interest."</p>'
+      +lc
+      +'<button onclick="phoneModalOpen=false;render()" style="width:100%;margin-top:6px">Hang up</button>'
+      +'</div></div>';
+    return;
+  }
+
+  if(G.screen==='setup'){
+    var savedAcc=loadAccount();
+    root.innerHTML='<div style="text-align:center;margin:1rem 0 1.5rem">'
+      +'<div style="font-family:var(--font-head);font-size:72px;color:var(--teal);letter-spacing:4px">CARD BATTLE</div>'
+      +'<div style="font-size:13px;color:var(--text2);margin-top:.3rem">Token wagering duel game</div>'
+      +'</div>'
+      +'<div class="panel">'
+      +'<h2 style="margin-bottom:.3rem">Create your duelist</h2>'
+      +'<p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Choose an avatar and enter your name.</p>'
+      +'<div class="pfp-grid">'+PFPS.map(function(p,i){return '<div class="pfp-opt'+(G.pfpIdx===i?' sel':'')+'" onclick="G.pfpIdx='+i+';render()">'+p.svg+'</div>';}).join('')+'</div>'
+      +'<input id="nameInp" type="text" placeholder="Your duelist name..." maxlength="20" style="margin-bottom:.75rem"/>'
+      +'<div class="share-box">'
+      +'<span class="share-url">'+window.location.href+'</span>'
+      +'<button onclick="navigator.clipboard&&navigator.clipboard.writeText(window.location.href)" style="font-size:11px;padding:4px 10px">Copy link</button>'
+      +'</div>'
+      +'<button class="btn-primary" style="width:100%" onclick="startGame()">Enter the arena</button>'
+      +(savedAcc?'<button onclick="loadSavedGame()" style="width:100%;margin-top:8px;background:var(--bg3)">📂 Continue as '+savedAcc.playerName+' (Round '+savedAcc.round+', '+savedAcc.tokens+' tokens)</button>':'')
+      +'</div>';
+    return;
+  }
+
+  if(G.screen==='know'){
+    root.innerHTML='<div class="modal-overlay"><div class="modal-box">'
+      +'<div style="font-size:40px;margin-bottom:.5rem">🃏</div>'
+      +'<h2>Do you know how to play?</h2>'
+      +'<p>Have you played Card Battle before, or would you like a quick tutorial?</p>'
+      +'<div class="btn-row">'
+      +'<button class="btn-primary" onclick="skipTut()">Yes  -  skip tutorial</button>'
+      +'<button onclick="goTut()">No  -  show me how</button>'
+      +'</div></div></div>';
+    return;
+  }
+
+  if(G.screen==='tutorial'){
+    var step=TUT[G.tutStep];
+    var dots=TUT.map(function(_,i){return '<div class="dot'+(i===G.tutStep?' on':'')+'"></div>';}).join('');
+    root.innerHTML='<div class="tut-card">'
+      +'<div class="tut-step">Step '+(G.tutStep+1)+' / '+TUT.length+'</div>'
+      +'<div class="tut-title">'+step.title+'</div>'
+      +'<div class="tut-body">'+step.body+'</div>'
+      +'<div class="tut-dots">'+dots+'</div>'
+      +'<div class="btn-row">'
+      +(G.tutStep>0?'<button onclick="tutBack()">Back</button>':'')
+      +(G.tutStep<TUT.length-1?'<button class="btn-primary" onclick="tutNext()">Next</button>':'<button class="btn-primary" onclick="tutNext()">Done  -  pick difficulty</button>')
+      +'</div></div>';
+    return;
+  }
+
+  if(G.screen==='difficulty'){
+    var dc=DIFFS.map(function(d){
+      var s=G.diff&&G.diff.id===d.id?' sel':'';
+      return '<div class="diff-card'+s+'" onclick="pickDiff(\''+d.id+'\')">'
+        +'<div class="diff-name">'+d.name+'</div>'
+        +'<div class="diff-sub">'+d.sub+'</div>'
+        +'</div>';
+    }).join('');
+    root.innerHTML='<div class="panel">'
+      +'<h2 style="margin-bottom:.4rem">Choose difficulty</h2>'
+      +'<p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Affects strength of opponent cards and your damage buffs.</p>'
+      +'<div class="diff-grid">'+dc+'</div>'
+      +'</div>';
+    return;
+  }
+
+  if(G.screen==='banner'){
+    var bl=G.isPhoneGuyBattle?'PAY UP':'ROUND '+G.round;
+    var bs=G.isPhoneGuyBattle?'Phone Guy is here to collect':G.playerName+'  -  prepare for battle';
+    root.innerHTML='<div class="banner-wrap"><div class="banner-inner">'
+      +'<div class="banner-title">'+bl+'</div>'
+      +'<div class="banner-sub">'+bs+'</div>'
+      +'</div></div>';
+    return;
+  }
+
+
+  if(G.screen==='casino'){
+    var topB='<div class="top-bar"><div class="tb-stat"><div class="tb-lbl">Tokens</div><div class="tb-val">'+G.tokens+'</div></div><div class="tb-stat"><div class="tb-lbl">Round</div><div class="tb-val">'+G.round+'</div></div><div class="tb-stat"><div class="tb-lbl">Score</div><div class="tb-val">'+G.score+'</div></div></div>';
+    root.innerHTML=topB+renderCasinoScreen();
+    checkAchievements();
+    return;
+  }
+  if(G.screen==='shop'){
+    var smsg=G.shopMsg?'<div class="shop-msg">'+G.shopMsg+'</div>':'';
+    var debtW=hasDebt()?'<div class="loan-box"><strong>Loan due Round '+G.loan.deadline+'</strong>  -  owe '+G.loan.total+' tokens'+(G.tokens>=G.loan.total?' <button onclick="payLoan()" style="margin-left:8px;font-size:10px;padding:2px 8px">Repay</button>':'')+'</div>':'';
+    var petBar=G.pets.length?'<div class="pet-active">'+G.pets.map(function(p){return '<div class="pet-badge"><span style="font-size:14px">'+p.icon+'</span>'+p.name+'</div>';}).join('')+'</div>':'';
+
+    // Daily challenge card
+    var daily=G.dailyChallenge;
+    var dailyReward=daily.mod.winMult?'Win '+(Math.round(daily.mod.winMult*100))+'% tokens':
+      daily.mod.surviveBonus?'+'+daily.mod.surviveBonus+' bonus tokens':
+      daily.mod.freeCosts?'Free card costs!':'Bonus tokens';
+    var dailyHTML='<div class="daily-banner" style="background:linear-gradient(135deg,#1a0c00,#0a1a10);border:1px solid '+(G.dailyActive?'var(--teal)':'var(--amber)')+';border-radius:var(--r);padding:.6rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between;gap:8px">'
+      +'<div style="flex:1">'
+      +'<div style="font-size:13px;font-weight:700;color:var(--amber)">⚡ Daily: '+daily.title+'</div>'
+      +'<div style="font-size:10px;color:var(--text2);margin-top:1px">'+daily.desc+'</div>'
+      +'<div style="font-size:10px;color:var(--teal);margin-top:2px">'+( G.dailyDone?'✓ Completed today!':'Reward: '+dailyReward)+'</div>'
+      +'</div>'
+      +'<div style="text-align:right;flex-shrink:0">'
+      +(G.dailyDone?'<span style="font-size:18px">🏅</span>':
+        '<button onclick="activateDaily()" style="font-size:11px;padding:5px 12px;background:'+(G.dailyActive?'var(--teal)':'var(--bg3)')+';border-color:'+(G.dailyActive?'var(--teal2)':'var(--border2)')+'">'+(G.dailyActive?'✓ Active':'Activate')+'</button>')
+      +'</div>'
+      +'</div>';
+
+    var cardItems=SHOP_ITEMS.map(function(item){
+      var rarColor={rare:'var(--blue)',epic:'var(--purple)',legendary:'var(--amber)',mythic:'var(--mythic)'}[item.rarity]||'';
+      var rarBadge=item.rarity?'<div style="font-size:8px;font-weight:700;color:'+rarColor+';margin-bottom:3px">'+item.rarity.toUpperCase()+'</div>':'';
+      return '<div class="shop-card">'+rarBadge
+        +'<div class="sh-name">'+item.name+'</div>'
+        +'<div class="sh-desc">'+item.desc+'</div>'
+        +'<div class="sh-row"><span class="sh-price">'+item.price+' tokens</span>'
+        +'<button onclick="buyItem(\''+item.id+'\')" '+(G.tokens<item.price?'disabled':'')+'>Buy</button></div>'
+        +'</div>';
+    }).join('');
+
+    var petItems=PETS.map(function(pet){
+      var owned=G.pets.some(function(p){return p.id===pet.id;});
+      return '<div class="shop-card" style="'+(owned?'border-color:var(--teal)':'')+'"><div style="font-size:22px;margin-bottom:4px">'+pet.icon+'</div>'
+        +'<div class="sh-name">'+pet.name+'</div><div class="sh-desc">'+pet.desc+'</div>'
+        +'<div class="sh-row"><span class="sh-price">'+(owned?'Owned':pet.price+' tkns')+'</span>'
+        +(owned?'<span style="color:var(--teal)">✓</span>':'<button onclick="buyItem(\'pet_'+pet.id+'\')" '+(G.tokens<pet.price?'disabled':'')+'>Buy</button>')
+        +'</div></div>';
+    }).join('');
+
+    var eggItems=EGGS.map(function(egg){
+      return '<div class="shop-card" style="border-color:'+egg.color+'">'
+        +'<div style="font-size:28px;margin-bottom:4px;filter:drop-shadow(0 0 6px '+egg.color+')">'+egg.icon+'</div>'
+        +'<div class="sh-name" style="color:'+egg.color+'">'+egg.name+'</div>'
+        +'<div class="sh-desc">'+egg.desc+'</div>'
+        +'<div class="sh-row"><span class="sh-price">'+egg.price+' tkns</span>'
+        +'<button onclick="buyItem(\''+egg.id+'\')" '+(G.tokens<egg.price?'disabled':'')+'>Hatch</button></div>'
+        +'</div>';
+    }).join('');
+
+    root.innerHTML='<div class="top-bar">'
+      +'<div class="tb-stat"><div class="tb-lbl">Tokens</div><div class="tb-val">'+G.tokens+'</div></div>'
+      +'<div class="tb-stat"><div class="tb-lbl">Score</div><div class="tb-val">'+G.score+'</div></div>'
+      +'<div class="tb-stat"><div class="tb-lbl">Collection</div><div class="tb-val">'+G.collection.length+'</div></div>'
+      +'<button onclick="settingsOpen=true;render()" style="background:none;border:none;color:var(--text3);font-size:18px;padding:2px 6px;cursor:pointer;margin-left:auto" title="Settings">⚙️</button>'
+      +'</div>'
+      +'<div style="font-family:var(--font-head);font-size:28px;color:var(--teal);letter-spacing:2px;margin-bottom:.2rem">SHOP</div>'
+      +(G._lastInterest?'<div style="font-size:11px;color:var(--teal);margin-bottom:.4rem">&#127970; +'+G._lastInterest+' interest earned this round</div>':'')
+    +'<div style="font-size:12px;color:var(--text2);margin-bottom:.65rem">Round '+G.round+' complete  -  preparing for Round '+(G.round+1)+'</div>'
+      +debtW+petBar+dailyHTML+smsg
+      +'<div class="shop-section">Packs & Power-ups</div>'
+      +'<div class="shop-grid">'+cardItems+'</div>'
+      +'<div class="shop-section">Pets</div>'
+      +'<div class="shop-grid">'+petItems+'</div>'
+      +'<div class="shop-section">Mystery Eggs</div>'
+      +'<div class="shop-grid">'+eggItems+'</div>'
+      +'<div class="shop-section">Bounty Board</div>'+renderBountyBoard()
+      +'<button onclick="openCollection()" style="width:100%;margin-top:.5rem;margin-bottom:.4rem">📚 View my collection ('+G.collection.length+' cards)</button>'
+      +'<button class="btn-primary" style="width:100%" onclick="doneShop()">✅ Done  -  start Round '+(G.round+1)+'</button>';
+    return;
+  }
+
+  // ═══ DUEL SCREEN ═══
+  var opp=G.opponent||{name:'Unknown',title:'',avIdx:0};
+
+  var topBar='<div class="top-bar">'
+    +'<div class="tb-stat"><div class="tb-lbl">Tokens</div><div class="tb-val">'+G.tokens+'</div></div>'
+    +'<div class="tb-stat"><div class="tb-lbl">Round</div><div class="tb-val">'+G.round+'</div></div>'
+    +(G.streak>0?'<div class="tb-stat"><div class="tb-lbl">Streak</div><div class="tb-val" style="color:var(--amber)">x'+G.streak+'</div></div>':'')
+    +'<div class="tb-stat"><div class="tb-lbl">Score</div><div class="tb-val">'+G.score+'</div></div>'
+    +'<button onclick="settingsOpen=true;render()" style="background:none;border:none;color:var(--text3);font-size:18px;padding:2px 6px;cursor:pointer;margin-left:auto" title="Settings">⚙️</button>'
+    +'</div>'
+    +(G.bounty&&!G.bountyDone?'<div style="font-size:10px;background:rgba(239,159,39,.1);border:1px solid var(--amber2);border-radius:var(--r);padding:3px 10px;margin-bottom:.4rem;color:var(--amber)">🎯 Bounty: '+G.bounty.title+' — '+G.bounty.desc+' (+'+G.bounty.reward+' tokens)</div>':'');
+
+  var roundPips='';
+  for(var _ri=1;_ri<=Math.min(G.round+4,12);_ri++){
+    var _isCasino=_ri%5===0;
+    var _cls=_ri<G.round?'done':_ri===G.round?'cur':'';
+    roundPips+='<div class="rp-pip '+_cls+(_isCasino?' casino':'')+'"></div>';
+  }
+  var roundLbl='<div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem;">'
+    +'<span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">'+(G.isPhoneGuyBattle?'💀 Boss Battle':'Round '+G.round+(G.dailyActive?' ⚡ Daily':''))+'</span>'
+    +'<div class="round-progress">'+roundPips+'</div>'
+    
+    +'</div>';
+
+  // COMBAT  -  fixed HP bars with explicit widths
+  var pHPpct=clamp(G.playerHP/G.maxHP*100,0,100).toFixed(1);
+  var eHPpct=clamp(G.enemyHP/(G.isPhoneGuyBattle?350:(G.maxEnemyHP||100))*100,0,100).toFixed(1);
+
+  var combat='<div class="combat-row">'
+    +'<div class="combatant">'
+    +'<div class="c-header">'+pfpSVG(G.pfpIdx)
+    +'<div><div class="c-name">'+G.playerName+'</div><div class="c-title">You</div></div></div>'
+    +'<div class="hp-track"><div class="hp-bg"><div class="hp-fill p" style="width:'+pHPpct+'%"></div></div>'
+    +'<div class="hp-num">'+Math.max(0,Math.round(G.playerHP))+' / '+G.maxHP+(G.pShield>0?' · 🛡'+G.pShield:'')+'</div></div>'
+    +'</div>'
+    +'<div class="vs-txt">vs</div>'
+    +'<div class="combatant right">'
+    +'<div class="c-header right">'+oppAv(opp.avIdx)
+    +'<div style="text-align:right"><div class="c-name">'+opp.name+'</div><div class="c-title">'+opp.title+'</div></div></div>'
+    +'<div class="hp-track right"><div class="hp-bg"><div class="hp-fill e" style="width:'+eHPpct+'%"></div></div>'
+    +'<div class="hp-num" style="text-align:right">'+Math.max(0,Math.round(G.enemyHP))+' / '+(G.isPhoneGuyBattle?350:(G.maxEnemyHP||100))+(G.eShield>0?' · 🛡'+G.eShield:'')+'</div></div>'
+    +'</div></div>';
+
+  var stageContent=G.stageMsg?'<div class="stage-result">'+G.stageMsg+'</div>':'<div style="font-size:10px;color:var(--text3)">Cards appear here</div>';
+  var stage='<div class="stage">'
+    +'<div class="stage-slot"><div class="stage-lbl">You</div>'+miniCard(G.stagePC)+'</div>'
+    +'<div class="stage-mid">'+stageContent+'</div>'
+    +'<div class="stage-slot"><div class="stage-lbl">'+opp.name.split(' ')[0]+'</div>'+miniCard(G.stageEC)+'</div>'
+    +'</div>';
+
+  // Energy display
+  var energyBar='<div class="energy-row">'
+    +'<span class="energy-lbl">⚡ Energy</span>'
+    +'<div class="energy-pips">'+pipBar(G.energy,G.maxEnergy)+'</div>'
+    +'<span class="energy-num">'+G.energy+'/'+G.maxEnergy+' (Round '+G.round+': base '+roundBaseEnergy()+')</span>'
+    +'</div>';
+
+  var petBar2=G.pets.length?'<div class="pet-active" style="margin-bottom:.4rem">'+G.pets.map(function(p){return '<div class="pet-badge" title="'+p.desc+'"><span style="font-size:13px">'+p.icon+'</span>'+p.name+'<span class="pet-tip">'+p.icon+' '+p.desc+'</span></div>';}).join('')+'</div>':'';
+
+  var debtBar=hasDebt()?'<div class="loan-box" style="margin-bottom:.45rem">Loan due Round '+G.loan.deadline+'  -  owe <strong>'+G.loan.total+'</strong> tokens'
+    +(G.tokens>=G.loan.total?' <button onclick="payLoan()" style="font-size:10px;padding:2px 8px">Repay</button>':'')+'</div>':'';
+
+  var main='';
+  if(G.gameOver){
+    // Guy Fawkes victory animation
+    if(G.guyFawkesWon&&G.winner==='win'){G.guyFawkesWon=false;showGuyFawkesVictory();}
+    var rClass=G.winner==='win'?'result-win':G.winner==='lose'?'result-lose':'result-draw';
+    var rLabel=G.winner==='win'?'VICTORY!':G.winner==='draw'?'DRAW':'DEFEATED';
+    var rMsg=G.isPhoneGuyBattle
+      ?(G.winner==='win'?'You beat Phone Guy! Loan forgiven +40 tokens.':'Lost. Phone Guy took 25 tokens.')
+      :(G.winner==='win'?'You defeated '+opp.name+'!':G.winner==='draw'?'A draw  -  split pot.':opp.name+' wins this time.');
+    if(G.streak>=3&&G.winner==='win')rMsg+=' Streak bonus applied!';
+    var potEmoji=G.winner==='win'?'+'+G.lastEarned+' tokens':G.winner==='lose'?'-'+G.casinoBet+' bet':'Split pot';
+    main='<div class="result-box '+rClass+'">'
+      +'<h2>'+rLabel+'</h2>'
+      +'<p>'+rMsg+'</p>'
+      +(G.winner==='win'&&G.lastEarned?'<div style="font-size:22px;font-weight:700;color:var(--teal);margin-bottom:.5rem">+'+G.lastEarned+' tokens earned!</div>':'')
+      +(G.winner==='lose'?'<div style="font-size:14px;color:var(--red);margin-bottom:.5rem">Lost the pot. Better luck next round.</div>':'')
+      +'<div class="stat-grid">'
+      +'<div class="stat-cell"><div class="stat-lbl">Tokens</div><div class="stat-val">'+G.tokens+'</div></div>'
+      +'<div class="stat-cell"><div class="stat-lbl">Score</div><div class="stat-val">'+G.score+'</div></div>'
+      +'<div class="stat-cell"><div class="stat-lbl">Streak</div><div class="stat-val">'+G.streak+'</div></div>'
+      +'<div class="stat-cell"><div class="stat-lbl">Best</div><div class="stat-val">'+G.bestStreak+'</div></div>'
+      +'</div>'
+      +'<div class="btn-row">'
+      +'<button class="btn-primary" onclick="goShop()">Go to shop</button>'
+      +(G.tokens<3?'<div style="font-size:11px;color:var(--red);margin-top:4px">Out of tokens? Call Phone Guy (bottom right) for a loan.</div>':'')
+      +'</div></div>';
+  }else if(G.phase==='bet'){
+    main='<div class="bet-row">'
+      +'<span class="bet-lbl">Your bet'+(G.streak>=2?' (streak active!)':'')+(G.potMult>1?' ('+Math.round(G.potMult*100)+'% pot boost!)':'')+':</span>'
+      +'<input class="bet-inp" type="number" min="1" max="'+G.tokens+'" step="1" value="'+G.bet+'" oninput="G.bet=Math.max(1,Math.min(parseInt(this.value)||1,G.tokens));render()"/>'
+      +'<button class="btn-primary" onclick="confirmBet()">Bet '+G.bet+'</button>'
+      +'<button onclick="G.bet=G.tokens;render()" style="font-size:11px">Bet All</button>'
+      +'</div>'
+      +'<div class="hand-label">Your hand  -  preview before betting</div>'
+      +'<div class="hand-row">'+G.hand.map(function(c,i){return cardHTML(c,i,false);}).join('')+'</div>';
+  }else{
+    main=energyBar
+      +(G.settings&&G.settings.tipsOn!==false&&getComboHint()?'<div class="combo-hint">'+getComboHint()+'</div>':'')
+      +'<div class="hand-label">Turn '+G.turn+'  -  pick a card (pot: '+G.pot+' tokens) | Energy restocks next round</div>'
+      +'<div class="hand-row" style="margin-bottom:.6rem">'+G.hand.map(function(c,i){return cardHTML(c,i,true);}).join('')+'</div>'
+      +'<div class="actions">'
+      +'<button class="btn-primary" onclick="playCard()" '+(G.sel===null||G.playingAnim?'disabled':'')+'>Play selected card</button>'
+      +(!G.isPhoneGuyBattle?'<button onclick="fold()">Fold half bet</button>':'')
+      +'</div>';
+  }
+
+  root.innerHTML=topBar+debtBar+roundLbl+combat+stage+petBar2+main;
+}
+
+// ══════════════════════════════
+// ACHIEVEMENTS SYSTEM
+// ══════════════════════════════
+var ACHIEVEMENTS=[
+  {id:'first_win',name:'First Blood',desc:'Win your first duel',icon:'⚔️',check:function(){return G.wins>=1;}},
+  {id:'streak3',name:'On Fire',desc:'Win 3 in a row',icon:'🔥',check:function(){return G.streak>=3;}},
+  {id:'streak5',name:'Unstoppable',desc:'Win 5 in a row',icon:'💀',check:function(){return G.streak>=5;}},
+  {id:'mythic_card',name:'Beyond Rare',desc:'Play a Mythic card',icon:'✨',check:function(){return G.playedMythic;}},
+  {id:'beat_phoneguy',name:'Debt Free',desc:'Beat Phone Guy',icon:'📴',check:function(){return G.beatenPhoneGuy;}},
+  {id:'pet5',name:'Zoo Keeper',desc:'Own 5 pets',icon:'🦁',check:function(){return G.pets&&G.pets.length>=5;}},
+  {id:'tokens100',name:'Loaded',desc:'Accumulate 100 tokens',icon:'💰',check:function(){return G.tokens>=100;}},
+  {id:'round10',name:'Veteran',desc:'Reach Round 10',icon:'🏆',check:function(){return G.round>=10;}}
+];
+
+function checkAchievements(){
+  if(!G.achievements)G.achievements=[];
+  ACHIEVEMENTS.forEach(function(a){
+    if(!G.achievements.includes(a.id)&&a.check()){
+      G.achievements.push(a.id);
+      showAchievement(a);
+    }
+  });
+}
+
+function showAchievement(a){
+  var el=document.createElement('div');
+  el.className='achievement-popup';
+  el.innerHTML='<div class="ach-title">'+a.icon+' Achievement Unlocked!</div><div class="ach-name">'+a.name+'</div><div style="font-size:10px;color:var(--text3)">'+a.desc+'</div>';
+  document.getElementById('app').appendChild(el);
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},4000);
+}
+
+// ══════════════════════════════
+// COMBO HINT SYSTEM
+// ══════════════════════════════
+function getComboHint(){
+  if(!G.hand||!G.hand.length)return '';
+  var hasPoison=G.hand.some(function(c){return c.id==='poison';});
+  var hasStorm=G.hand.some(function(c){return c.id==='storm';});
+  var hasShield=G.hand.some(function(c){return c.type==='shield';});
+  var hasHeal=G.hand.some(function(c){return c.type==='heal';});
+  var hasAttack=G.hand.some(function(c){return c.type==='attack';});
+  if(hasPoison&&G.poisonE>0)return '💀 Tip: Poison is stacking on the enemy! Keep attacking.';
+  if(hasStorm)return '⛈️ Tip: Storm Surge leaves a 10 dmg follow-up next turn!';
+  if(G.playerHP<30&&hasHeal)return '\u2764\uFE0F Tip: Low on HP - consider healing first!';
+  if(G.pShield===0&&hasShield&&G.enemyHP>50)return '🛡️ Tip: No shield active  -  a shield card could save you.';
+  if(G.energy<=2)return '⚡ Tip: Almost out of energy  -  save it for next round!';
+  return '';
+}
+
+// ══════════════════════════════
+// CASINO LOGIC
+// ══════════════════════════════
+var SLOT_SYMBOLS=['🍒','🍋','🔔','⭐','💎','7️⃣','🃏','💀'];
+var slotTimer=null;
+var slotDisplaySyms=['🍒','🍒','🍒'];
+
+function startSlot(){
+  if(G.casinoUsed)return;
+  var betEl=document.getElementById('casinoBetInp');
+  var bet=parseInt(betEl?betEl.value:G.casinoBet)||5;
+  bet=Math.max(1,Math.min(bet,G.tokens));
+  if(bet>G.tokens){G.casinoMsg='Not enough tokens!';render();return;}
+  G.casinoBet=bet;G.tokens-=bet;G.slotSpinning=true;G.slotResult=null;G.casinoMsg='';
+  render();
+  if(slotTimer)clearInterval(slotTimer);
+  var spinStart=Date.now();
+  var spinDuration=2200;
+  slotTimer=setInterval(function(){
+    var elapsed=Date.now()-spinStart;
+    var progress=Math.min(1,elapsed/spinDuration);
+    // Each reel stops progressively
+    for(var i=0;i<3;i++){
+      var reelStopPct=0.5+i*0.18; // reel 0 stops at 50%, 1 at 68%, 2 at 86%
+      var reel=document.getElementById('reel'+i);
+      if(!reel)continue;
+      if(progress<reelStopPct){
+        // Still spinning - use CSS animation
+        var strip=document.getElementById('strip'+i);
+        if(strip){
+          strip.style.transition='none';
+          var offset=(elapsed*(4+i*0.5))%200;
+          strip.style.transform='translateY(-'+offset+'px)';
+          // Swap symbols rapidly
+          var syms=strip.querySelectorAll('.slot-symbol');
+          if(syms.length&&Math.floor(elapsed/80)%2===0){
+            syms[Math.floor(Math.random()*syms.length)].textContent=SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)];
+          }
+        }
+      }
+    }
+    if(elapsed>=spinDuration){
+      clearInterval(slotTimer);slotTimer=null;
+      resolveSlot(bet);
+    }
+  },16);
+}
+
+function resolveSlot(bet){
+  G.slotSpinning=false;
+  // Generate result  -  slightly player-favored
+  var r=[
+    SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)],
+    SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)],
+    SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)]
+  ];
+  // 25% chance of 2-match, 8% chance of 3-match
+  var roll=Math.random();
+  if(roll<0.08){r[1]=r[0];r[2]=r[0];}      // jackpot
+  else if(roll<0.33){var idx=ri(0,1);r[idx+1]=r[idx];}  // 2-match
+  G.slotResult=r;
+  slotDisplaySyms=r;
+  slotDisplaySyms=r;
+  var won=0;
+  var msg='';
+  if(r[0]===r[1]&&r[1]===r[2]){
+    // Jackpot
+    if(r[0]==='💎'){won=bet*10;msg='💎 DIAMOND JACKPOT! x10!';}
+    else if(r[0]==='7️⃣'){won=bet*7;msg='7️⃣ LUCKY SEVENS! x7!';}
+    else if(r[0]==='💀'){won=0;msg='💀 SKULL  -  lost everything on this bet!';}
+    else{won=bet*5;msg='🎉 JACKPOT! x5!';}
+  }else if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2]){
+    won=bet*2;msg='✨ Match! x2 returned!';
+  }else{
+    msg='😬 No match. Better luck next round!';
+  }
+  G.tokens+=won;
+  G.casinoMsg=msg+(won>0?' +'+won+' tokens!':'');
+  G.casinoUsed=true;
+  render();
+}
+
+// ══════════════════════════════
+// COLLECTION VIEWER
+// ══════════════════════════════
+function openCollection(){collectionOpen=true;render();}
+function closeCollection(){collectionOpen=false;render();}
+
+function renderCollectionModal(){
+  var filter=G.collFilter||'all';
+  var counts={};
+  G.collection.forEach(function(c){counts[c.id]=(counts[c.id]||0)+1;});
+  var seen={};
+  var unique=G.collection.filter(function(c){if(seen[c.id])return false;seen[c.id]=true;return true;});
+  var order={common:0,rare:1,epic:2,legendary:3,mythic:4};
+  unique.sort(function(a,b){return (order[b.rarity]||0)-(order[a.rarity]||0);});
+  var filtered=filter==='all'?unique:unique.filter(function(c){return c.rarity===filter||c.type===filter;});
+
+  var filterBtns=['all','common','rare','epic','legendary','mythic','attack','shield','heal','special'].map(function(f){
+    var active=filter===f;
+    return '<button onclick="G.collFilter=\''+f+'\';render()" style="font-size:10px;padding:3px 8px;'+(active?'background:var(--teal);color:#fff;border-color:var(--teal2);':'')+'">'+f+'</button>';
+  }).join('');
+
+  var cards=filtered.map(function(c){
+    var artSvg='<svg class="coll-card-art" viewBox="0 0 100 60">'+(ART[c.id]||'').replace(/<svg[^>]*>/,'').replace('</svg>','')+'</svg>';
+    var typeColor={attack:'#e24b4a',shield:'#378add',heal:'#1eba8a',special:'#7f77dd'}[c.type]||'#999';
+    var sellVal={common:2,rare:5,epic:10,legendary:18,mythic:30}[c.rarity]||2;
+    var upgCost={common:10,rare:20,epic:35,legendary:60,mythic:100}[c.rarity]||10;
+    var canSell=G.collection.filter(function(cc){return cc.id===c.id;}).length>0;
+    return '<div class="coll-card r-'+c.rarity+'">'+artSvg
+      +'<div class="coll-card-body">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1px">'
+      +'<div class="coll-card-rar r-'+c.rarity+'">'+c.rarity.toUpperCase()+'</div>'
+      +'<div style="font-size:8px;color:'+typeColor+'">'+c.type.toUpperCase()+'</div>'
+      +'</div>'
+      +'<div class="coll-card-name">'+c.name+'</div>'
+      +'<div style="font-size:9px;color:var(--text3);margin-top:1px">'+c.desc+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">'
+      +(counts[c.id]>1?'<div class="coll-card-count">x'+counts[c.id]+'</div>':'<div></div>')
+      +(canSell?'<button onclick="sellCard(\''+c.id+'\')" style="font-size:9px;padding:2px 6px;color:var(--amber);border-color:var(--amber2);background:rgba(239,159,39,.1)">Sell '+sellVal+'🪙</button>':'')+'<button onclick="upgradeCard(\''+c.id+'\')" style="font-size:8px;padding:2px 5px;color:var(--purple);border-color:var(--purple2)">Up '+upgCost+'</button>'
+      +'</div>'
+      +'</div></div>';
+  }).join('');
+
+  return '<div class="collection-modal">'
+    +'<div class="collection-header">'
+    +'<div><div style="font-family:var(--font-head);font-size:32px;color:var(--teal)">Collection</div>'
+    +'<div style="font-size:12px;color:var(--text2)">'+filtered.length+' / '+unique.length+' cards shown ('+G.collection.length+' total)</div></div>'
+    +'<button onclick="closeCollection()" style="font-size:18px;background:none;border:none;color:var(--text2);padding:4px 8px">&times;</button>'
+    +'</div>'
+    +'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:.75rem">'+filterBtns+'</div>'
+    +'<div class="collection-grid">'+(cards||'<div style="color:var(--text3);font-size:12px;padding:1rem">No cards match this filter.</div>')+'</div>'
+    +'</div>';
+}
+
+// ══════════════════════════════
+// EGG HATCH OVERLAY
+// ══════════════════════════════
+function renderEggReveal(){
+  var eq=eggRevealQueue;
+  var egg=eq.egg;var pet=eq.pet;
+  var isDup=eq.isDup||false;
+  var dupRefund=eq.dupRefund||0;
+  var rays=Array.from({length:16},function(_,i){var a=i*22.5;return '<line x1="0" y1="0" x2="'+Math.cos(a*Math.PI/180)*100+'" y2="'+Math.sin(a*Math.PI/180)*100+'" stroke="'+egg.color+'" stroke-width="2.5" opacity="0.35"/>';}).join('');
+  return '<div class="egg-overlay">'
+    +'<div style="font-family:var(--font-head);font-size:22px;letter-spacing:2px;color:'+egg.color+';margin-bottom:.5rem">'+egg.name.toUpperCase()+'</div>'
+    +'<svg class="egg-rays" viewBox="0 0 200 200"><g transform="translate(100,100)">'+rays+'</g></svg>'
+    +'<div class="egg-shell" style="filter:drop-shadow(0 0 30px '+egg.color+')">🥚</div>'
+    +'<div class="egg-cracks" style="font-size:20px;color:'+egg.color+';animation:fadeUp .3s ease 0.8s both;opacity:0;">✦ ✧ ✦</div>'
+    +'<div class="egg-pet-reveal">'+pet.icon+'</div>'
+    +(isDup?'<div style="font-size:13px;color:var(--amber);font-weight:700;animation:bIn .4s ease 1.2s both;opacity:0">♻ Already owned! +'+dupRefund+' tokens refunded</div>':'')+'<div class="egg-name" style="color:'+egg.color+'">'+pet.name+'</div>'
+    +'<div class="egg-desc">'+pet.desc+'</div>'
+    +'<div style="font-size:11px;color:var(--text3);margin-top:.25rem;animation:fadeUp .4s ease 2.3s both;opacity:0">Bonus is permanent!</div>'
+    +'<button class="btn-primary" style="margin-top:1rem;animation:fadeUp .4s ease 2.5s both;opacity:0;font-size:14px;padding:10px 28px" onclick="closeEggReveal()">🎉 Awesome!</button>'
+    +'</div>';
+}
+
+// ══════════════════════════════
+// CASINO SCREEN RENDER
+// ══════════════════════════════
+function renderCasinoScreen(){
+  if(G.isBlackjack){return renderBlackjack();}
+  // Build each reel with 3 visible symbols, active one in the CENTER (index 1)
+  var reels=slotDisplaySyms.map(function(sym,i){
+    var above=SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)];
+    var below=SLOT_SYMBOLS[ri(0,SLOT_SYMBOLS.length-1)];
+    var items='<div class="slot-symbol" style="opacity:.35;filter:blur(1px)">'+above+'</div>'
+      +'<div class="slot-symbol" style="font-size:46px;line-height:1;padding:2px 0">'+sym+'</div>'
+      +'<div class="slot-symbol" style="opacity:.35;filter:blur(1px)">'+below+'</div>';
+    return '<div class="slot-reel" id="reel'+i+'">'
+      +'<div class="slot-center-line"></div>'
+      +'<div class="slot-strip'+(G.slotSpinning?' spinning':'')+'" id="strip'+i+'" style="display:flex;flex-direction:column;align-items:center;justify-content:space-around;height:100%">'+items+'</div>'
+      +'</div>';
+  }).join('');
+  var lights=Array.from({length:7},function(_,i){
+    return '<div class="casino-line" style="animation-delay:'+(i*0.12)+'s"></div>';
+  }).join('');
+  var msgOk=G.casinoMsg&&(G.casinoMsg.includes('Won')||G.casinoMsg.includes('Match')||G.casinoMsg.includes('LUCKY')||G.casinoMsg.includes('JACKPOT'));
+  return '<div class="casino-wrap">'
+    +'<div class="casino-title">\uD83C\uDFB0 The Casino</div>'
+    +'<div class="casino-sub">Round '+G.round+' complete \u2014 one spin before Round '+(G.round+1)+'</div>'
+    +'<div class="casino-lines">'+lights+'</div>'
+    +'<div class="slot-machine">'+reels+'</div>'
+    +'<div class="casino-lines">'+lights+'</div>'
+    +'<div class="slot-result-msg" style="font-size:16px;min-height:24px;margin:.4rem 0;color:'+(msgOk?'var(--teal)':'var(--red)')+'">'+G.casinoMsg+'</div>'
+    +(G.casinoUsed
+      ?'<div style="font-size:12px;color:var(--text3);margin-bottom:.5rem">Tokens: '+G.tokens+'</div>'
+      :'<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:.65rem">'
+        +'<span style="font-size:12px;color:var(--text2)">Bet:</span>'
+        +'<input id="casinoBetInp" type="number" min="1" max="'+G.tokens+'" value="'+G.casinoBet+'" style="width:70px;text-align:center" oninput="G.casinoBet=Math.max(1,Math.min(parseInt(this.value)||1,G.tokens))"/>'
+        +'<button class="btn-amber" onclick="startSlot()" style="font-size:15px;padding:8px 18px">\uD83C\uDFB0 Spin!</button>'
+        +'<button onclick="G.casinoBet=G.tokens;document.getElementById(\'casinoBetInp\').value=G.tokens" style="font-size:10px">All In</button>'
+        +'</div>')
+    +'<div style="font-size:11px;color:var(--text3);margin-bottom:.5rem">Tokens: '+G.tokens+(G.casinoUsed?' \u00b7 spin used!':'')+'</div>'
+    +'<button class="btn-primary" style="width:100%" onclick="doneCasino()">Continue \u2014 Round '+(G.round+1)+'</button>'
+    +'</div>';
+}
+
+function renderBlackjack(){
+  if(!G.bjCards){
+    var suits=['\u2660','\u2663','\u2665','\u2666'];
+    var ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    var deck=[];
+    suits.forEach(function(s){ranks.forEach(function(r){deck.push(r+s);});});
+    deck=shuf(deck.concat(shuf(deck))); // two decks
+    G.bjDeck=deck;
+    G.bjCards=[G.bjDeck.pop(),G.bjDeck.pop()];
+    G.bjDealerCards=[G.bjDeck.pop(),null];
+    G.bjBet=G.casinoBet||5;
+    G.bjStood=false;G.bjDone=false;G.bjMsg='';
+  }
+  function bv(cards){
+    var t=0,a=0;
+    (cards||[]).forEach(function(cd){
+      if(!cd)return;
+      var r=cd.replace(/[\u2660\u2663\u2665\u2666]/,'');
+      if(r==='A'){a++;t+=11;}else if(r==='J'||r==='Q'||r==='K')t+=10;else t+=parseInt(r)||0;
+    });
+    while(t>21&&a>0){t-=10;a--;}
+    return t;
+  }
+  function cardColor(cd){
+    if(!cd)return '#e0e0e0';
+    return(cd.indexOf('\u2665')>=0||cd.indexOf('\u2666')>=0)?'#e24b4a':'#e0e0e0';
+  }
+  function cardSvg(cd,hidden){
+    if(hidden||!cd){
+      return '<svg width="54" height="80" viewBox="0 0 54 80"><rect width="54" height="80" rx="5" fill="#0d2a4a"/>'
+        +'<rect x="3" y="3" width="48" height="74" rx="4" fill="none" stroke="#1a5080" stroke-width="1.5"/>'
+        +'<path d="M3 3L51 77M51 3L3 77" stroke="#0f3a6a" stroke-width="8" stroke-linecap="round"/>'
+        +'<rect x="3" y="3" width="48" height="74" rx="4" fill="none" stroke="#2060a0" stroke-width="1"/>'
+        +'</svg>';
+    }
+    var rFull=cd;
+    var suit=cd.slice(-1);
+    var rank=cd.slice(0,-1);
+    var col=cardColor(cd);
+    var body='';
+    if(rank==='K'){
+      body='<polygon points="27,18 19,32 23,29 27,35 31,29 35,32" fill="'+col+'" opacity=".9"/>'
+        +'<rect x="18" y="35" width="18" height="16" rx="2" fill="none" stroke="'+col+'" stroke-width="1.2" opacity=".5"/>'
+        +'<line x1="27" y1="35" x2="27" y2="51" stroke="'+col+'" stroke-width="1.2" opacity=".7"/>'
+        +'<line x1="18" y1="43" x2="36" y2="43" stroke="'+col+'" stroke-width=".8" opacity=".5"/>'
+        +'<text x="27" y="65" font-size="14" text-anchor="middle" fill="'+col+'" opacity=".4" font-family="serif">\u265b</text>';
+    }else if(rank==='Q'){
+      body='<ellipse cx="27" cy="23" rx="7" ry="3.5" fill="'+col+'" opacity=".8"/>'
+        +'<polygon points="21,20 23,13 27,18 31,13 33,20" fill="'+col+'"/>'
+        +'<circle cx="27" cy="32" r="5.5" fill="'+col+'" opacity=".8"/>'
+        +'<path d="M18 47 Q27 56 36 47" stroke="'+col+'" stroke-width="1.5" fill="none" opacity=".6"/>'
+        +'<text x="27" y="67" font-size="12" text-anchor="middle" fill="'+col+'" opacity=".35" font-family="serif">'+suit+'</text>';
+    }else if(rank==='J'){
+      body='<path d="M19,22 L27,11 L35,22" fill="'+col+'" opacity=".8"/>'
+        +'<circle cx="27" cy="11" r="4" fill="'+col+'"/>'
+        +'<rect x="19" y="22" width="16" height="3" rx="1.5" fill="'+col+'" opacity=".9"/>'
+        +'<line x1="27" y1="25" x2="27" y2="47" stroke="'+col+'" stroke-width="1.5" opacity=".7"/>'
+        +'<line x1="20" y1="36" x2="34" y2="36" stroke="'+col+'" stroke-width="1" opacity=".5"/>'
+        +'<circle cx="21" cy="58" r="2.5" fill="'+col+'" opacity=".5"/>'
+        +'<circle cx="27" cy="60" r="2.5" fill="'+col+'" opacity=".5"/>'
+        +'<circle cx="33" cy="58" r="2.5" fill="'+col+'" opacity=".5"/>';
+    }else{
+      var spots={A:[[27,40]],2:[[27,20],[27,60]],3:[[27,15],[27,40],[27,65]],4:[[17,20],[37,20],[17,60],[37,60]],5:[[17,15],[37,15],[27,40],[17,63],[37,63]],6:[[17,15],[37,15],[17,40],[37,40],[17,63],[37,63]],7:[[17,13],[37,13],[27,25],[17,42],[37,42],[17,60],[37,60]],8:[[17,11],[37,11],[17,26],[37,26],[27,40],[17,54],[37,54],[27,67]],9:[[17,10],[37,10],[17,24],[37,24],[17,40],[37,40],[17,56],[37,56],[27,67]],10:[[17,10],[37,10],[17,22],[37,22],[27,29],[17,47],[37,47],[27,40],[17,62],[37,62]]}[rank]||[[27,40]];
+      body=spots.map(function(p){return '<text x="'+p[0]+'" y="'+p[1]+'" font-size="11" text-anchor="middle" fill="'+col+'" font-family="serif">'+suit+'</text>';}).join('');
+    }
+    return '<svg width="54" height="80" viewBox="0 0 54 80">'
+      +'<rect width="54" height="80" rx="5" fill="#0a0a12"/>'
+      +'<rect x="2" y="2" width="50" height="76" rx="4" fill="none" stroke="'+col+'" stroke-width="1" opacity=".4"/>'
+      +'<text x="4" y="13" font-size="10" font-weight="bold" fill="'+col+'" font-family="monospace">'+rank+'</text>'
+      +'<text x="4" y="23" font-size="10" fill="'+col+'" font-family="monospace">'+suit+'</text>'
+      +body
+      +'<text x="50" y="74" font-size="10" font-weight="bold" fill="'+col+'" font-family="monospace" text-anchor="end" transform="rotate(180,27,40)">'+rank+'</text>'
+      +'</svg>';
+  }
+  var pv=bv(G.bjCards);
+  var dv=G.bjDone?bv(G.bjDealerCards):bv([G.bjDealerCards[0]]);
+  var pH=G.bjCards.map(function(cd,i){return '<span style="display:inline-block;margin-right:3px;border-radius:5px;overflow:hidden;vertical-align:top;box-shadow:0 3px 10px rgba(0,0,0,.6);animation:bIn .25s ease '+(i*.12)+'s both">'+cardSvg(cd,false)+'</span>';}).join('');
+  var dH=G.bjDealerCards.map(function(cd,i){return '<span style="display:inline-block;margin-right:3px;border-radius:5px;overflow:hidden;vertical-align:top;box-shadow:0 3px 10px rgba(0,0,0,.6);animation:bIn .25s ease '+(i*.12)+'s both">'+cardSvg(cd,!G.bjDone&&i>0)+'</span>';}).join('');
+  var mc=G.bjMsg.includes('win')||G.bjMsg.includes('Win')||G.bjMsg.includes('BLACKJACK')?'var(--teal)':G.bjMsg.includes('Bust')||G.bjMsg.includes('Dealer')?'var(--red)':'var(--amber)';
+  var betInp=!G.bjDone
+    ?'<div style="display:flex;align-items:center;gap:6px;margin-bottom:.5rem"><span style="font-size:11px;color:var(--text2)">Bet:</span><input type="number" min="1" max="'+G.tokens+'" value="'+G.bjBet+'" style="width:70px;text-align:center;font-size:12px" oninput="G.bjBet=Math.max(1,Math.min(parseInt(this.value)||1,G.tokens))"/><button onclick="G.bjBet=G.tokens" style="font-size:10px;padding:4px 8px">All In</button></div>'
+    :'';
+  var controls=G.bjDone
+    ?'<button class="btn-primary" style="width:100%;margin-bottom:.5rem" onclick="doneCasino()">Continue \u2014 Round '+(G.round+1)+'</button>'
+    :'<div class="btn-row" style="margin-bottom:.5rem"><button class="btn-primary" onclick="bjHit()">Hit</button><button onclick="bjStand()">Stand</button>'+(G.bjCards.length===2&&G.tokens>=G.bjBet?'<button class="btn-amber" onclick="bjDouble()">Double Down</button>':'')+'</div>';
+  return '<div class="casino-wrap"><div class="casino-title" style="color:var(--blue);font-size:30px">Blackjack</div>'
+    +'<div class="casino-sub">Round '+G.round+' \u2014 beat the dealer before Round '+(G.round+1)+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0">'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.65rem"><div style="font-size:10px;color:var(--text3);margin-bottom:.35rem">Dealer \u2022 '+(G.bjDone?dv+'  '+(dv>21?'BUST':''):'?')+'</div>'+dH+'</div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.65rem"><div style="font-size:10px;color:var(--text3);margin-bottom:.35rem">You \u2022 '+pv+(pv>21?' BUST':'')+'</div>'+pH+'</div>'
+    +'</div>'
+    +'<div style="font-size:13px;font-weight:700;color:'+mc+';min-height:20px;margin-bottom:.3rem">'+G.bjMsg+'</div>'
+    +'<div style="font-size:11px;color:var(--text2);margin-bottom:.4rem">Bank: '+G.tokens+' tokens</div>'
+    +betInp+controls
+    +(G.bjDone?'':'<div style="font-size:10px;color:var(--text3)">Get closer to 21 than dealer. Ace=1 or 11, face cards=10.</div>')
+    +'</div>';
+}
+
+function bjCardVal(cards){
+  var t=0,a=0;
+  (cards||[]).forEach(function(cd){
+    if(!cd)return;
+    var r=typeof cd==='string'?cd.replace(/[♠♣♥♦]/,''):cd.r||cd;
+    if(r==='A'){a++;t+=11;}else if(r==='J'||r==='Q'||r==='K')t+=10;else t+=parseInt(r)||0;
+  });
+  while(t>21&&a>0){t-=10;a--;}
+  return t;
+}
+function bjHit(){
+  if(G.bjDone)return;
+  G.bjCards.push(G.bjDeck.pop());
+  function bjVal(cards){var t=0,a=0;cards.forEach(function(c){if(c==='?')return;if(c==='A'){a++;t+=11;}else if(c==='J'||c==='Q'||c==='K')t+=10;else t+=parseInt(c)||0;});while(t>21&&a>0){t-=10;a--;}return t;}
+  if(bjVal(G.bjCards)>21){G.bjMsg='Bust! Dealer wins.';G.bjDone=true;bjFinish('lose');}
+  render();
+}
+
+function bjStand(){
+  if(G.bjDone)return;
+  function bjVal(cards){var t=0,a=0;cards.forEach(function(c){if(c==='?')return;if(c==='A'){a++;t+=11;}else if(c==='J'||c==='Q'||c==='K')t+=10;else t+=parseInt(c)||0;});while(t>21&&a>0){t-=10;a--;}return t;}
+  // Reveal dealer card
+  G.bjDealerCards[1]=G.bjDeck.pop();
+  // Dealer hits to 17
+  while(bjVal(G.bjDealerCards)<17)G.bjDealerCards.push(G.bjDeck.pop());
+  var pv=bjVal(G.bjCards),dv=bjVal(G.bjDealerCards);
+  if(dv>21){G.bjMsg='Dealer busts! You win!';bjFinish('win');}
+  else if(pv>dv){G.bjMsg='You win! '+pv+' vs '+dv;bjFinish('win');}
+  else if(pv===dv){G.bjMsg='Push — bet returned.';bjFinish('push');}
+  else{G.bjMsg='Dealer wins. '+dv+' vs '+pv;bjFinish('lose');}
+  G.bjDone=true;render();
+}
+
+function bjDouble(){
+  if(G.bjDone||G.bjCards.length!==2||G.tokens<G.bjBet)return;
+  G.tokens-=G.bjBet;G.bjBet*=2;
+  G.bjCards.push(G.bjDeck.pop());
+  bjStand();
+}
+
+function bjFinish(result){
+  if(result==='win'){var won=G.bjBet;G.tokens+=won*2;G.casinoMsg='Blackjack: Won '+won+' tokens!';}
+  else if(result==='push'){G.tokens+=G.bjBet;G.casinoMsg='Blackjack: Push - bet returned.';}
+  else{G.casinoMsg='Blackjack: Lost '+G.bjBet+' tokens.';}
+  G.bjDone=true;G.casinoUsed=true;
+}
+
+
+// ═══ BOUNTY SYSTEM ═══
+var BOUNTIES=[
+  {id:'win3',title:'Win Streak',desc:'Win 3 duels in a row',reward:30,check:function(){return G.streak>=3;}},
+  {id:'noheal',title:'Iron Fist',desc:'Win without healing',reward:25,check:function(){return G.winner==='win'&&!G._healedThisRound;}},
+  {id:'win5tokens',title:'High Roller',desc:'Win with 5+ tokens bet',reward:20,check:function(){return G.winner==='win'&&G.bet>=5;}},
+  {id:'killlowHP',title:'Clutch!',desc:'Win when your HP drops below 20',reward:35,check:function(){return G.winner==='win'&&G._lowestHP<20;}},
+  {id:'nodamage',title:'Untouched',desc:'Win without taking damage',reward:40,check:function(){return G.winner==='win'&&G._tookDamage===false;}},
+];
+
+function rollNewBounty(){
+  if(G.bounty&&!G.bountyDone)return; // keep incomplete bounty
+  {
+    var available=BOUNTIES.filter(function(b){return !G.completedBounties||!G.completedBounties.includes(b.id);});
+    if(!available.length)available=BOUNTIES;
+    G.bountyChoices=shuf(available).slice(0,3);
+    G.bounty=null;G.bountyDone=false;
+    G.bountyDone=false;
+    G._healedThisRound=false;
+    G._lowestHP=G.playerHP;
+    G._tookDamage=false;
+  }
+}
+
+function checkBounty(){
+  if(!G.bounty||G.bountyDone)return;
+  if(G.bounty.check()){
+    G.bountyDone=true;
+    G.tokens+=G.bounty.reward;
+    if(!G.completedBounties)G.completedBounties=[];
+    G.completedBounties.push(G.bounty.id);
+    showBountyComplete(G.bounty);
+  }
+}
+
+function showBountyComplete(bounty){
+  var el=document.createElement('div');
+  el.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1a1000,#0a1a10);border:2px solid var(--amber);border-radius:12px;padding:10px 20px;z-index:900;text-align:center;animation:bIn .4s ease both;box-shadow:0 8px 32px rgba(0,0,0,.6)';
+  el.innerHTML='<div style="font-size:10px;color:var(--amber);font-weight:700;letter-spacing:1px">BOUNTY COMPLETE</div>'
+    +'<div style="font-size:14px;font-weight:600;color:var(--text)">'+bounty.title+'</div>'
+    +'<div style="font-size:13px;color:var(--teal);font-weight:700">+'+bounty.reward+' tokens!</div>';
+  document.body.appendChild(el);
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3000);
+}
+
+var settingsOpen=false;
+
+function renderSettings(){
+  var codeInput=G._codeInput||'';
+  var codeMsg=G._codeMsg||'';
+  return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;display:flex;align-items:center;justify-content:center;padding:1rem">'
+    +'<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:1.5rem;max-width:400px;width:100%;max-height:90vh;overflow-y:auto">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">'
+    +'<div style="font-family:var(--font-head);font-size:28px;letter-spacing:2px;color:var(--text)">SETTINGS</div>'
+    +'<button onclick="settingsOpen=false;render()" style="font-size:18px;background:none;border:none;color:var(--text2)">&times;</button>'
+    +'</div>'
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem">Preferences</div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center">'
+    +'<div><div style="font-size:13px;font-weight:500;color:var(--text)">Strategy Tips</div><div style="font-size:11px;color:var(--text3)">Show hints during battle</div></div>'
+    +'<button onclick="G.settings.tipsOn=!G.settings.tipsOn;render()" style="padding:5px 14px;background:'+(G.settings.tipsOn?'var(--teal)':'var(--bg4)')+';border-color:'+(G.settings.tipsOn?'var(--teal2)':'var(--border2)')+';">'+(G.settings.tipsOn?'ON':'OFF')+'</button>'
+    +'</div>'
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:.75rem 0 .5rem">Codes</div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:.5rem">'
+    +'<div style="font-size:12px;color:var(--text2);margin-bottom:.5rem">Enter a secret code to unlock bonuses</div>'
+    +'<div style="display:flex;gap:6px">'
+    +'<input id="codeInp" type="text" placeholder="Enter code..." value="'+codeInput+'" style="flex:1;font-size:13px" oninput="G._codeInput=this.value"/>'
+    +'<button class="btn-primary" onclick="redeemCode()">Redeem</button>'
+    +'</div>'
+    +(codeMsg?'<div style="font-size:12px;margin-top:.5rem;color:'+(codeMsg.includes('!')?'var(--teal)':'var(--red)')+'">'+codeMsg+'</div>':'')
+    +(G.codes.length?'<div style="font-size:10px;color:var(--text3);margin-top:.5rem">Active: '+G.codes.join(', ')+'</div>':'')
+    +'</div>'
+    +renderAccountPanel()
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:.75rem 0 .5rem">Stats</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.5rem;text-align:center"><div style="font-size:9px;color:var(--text3)">WINS</div><div style="font-size:20px;font-weight:700;font-family:var(--font-head)">'+G.wins+'</div></div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.5rem;text-align:center"><div style="font-size:9px;color:var(--text3)">LOSSES</div><div style="font-size:20px;font-weight:700;font-family:var(--font-head)">'+G.losses+'</div></div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.5rem;text-align:center"><div style="font-size:9px;color:var(--text3)">BEST STREAK</div><div style="font-size:20px;font-weight:700;font-family:var(--font-head)">'+G.bestStreak+'</div></div>'
+    +'<div style="background:var(--bg3);border-radius:var(--r);padding:.5rem;text-align:center"><div style="font-size:9px;color:var(--text3)">SCORE</div><div style="font-size:20px;font-weight:700;font-family:var(--font-head)">'+G.score+'</div></div>'
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:.75rem 0 .4rem">Achievements ('+(G.achievements?G.achievements.length:0)+'/'+ACHIEVEMENTS.length+')</div>'
+    +'<div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r);padding:.4rem">'+(function(){if(!G.achievements)G.achievements=[];return ACHIEVEMENTS.map(function(a){var done=G.achievements.includes(a.id);return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);opacity:'+(done?'1':'0.38')+'">'+'<span style="font-size:15px">'+a.icon+'</span>'+'<div style="flex:1"><div style="font-size:11px;font-weight:600;color:'+(done?'var(--text)':'var(--text3)')+'">'+a.name+'</div>'+'<div style="font-size:9px;color:var(--text3)">'+a.desc+'</div></div>'+(done?'<span style="color:var(--teal);font-size:11px">&#10003;</span>':'<span style="font-size:10px">&#128274;</span>')+'</div>';}).join('');})()+'</div>'
+    +'</div>'
+    +'</div></div>';
+}
+
+function redeemCode(){
+  var el=document.getElementById('codeInp');
+  var code=(el?el.value:'').trim();
+  if(!code){return;}
+  if(G.codes.includes(code)){G._codeMsg='Code already used!';render();return;}
+  // Codes (do not share these)
+  if(code==='ThornTide4Life'){
+    G.codes.push(code);G.poisonBonusDmg=(G.poisonBonusDmg||0)+15;
+    G._codeMsg='Code applied! +15 poison damage on all poison cards.';
+  } else if(code==='BajaBlast'){
+    G.codes.push(code);G.maxHP+=25;G.playerHP=Math.min(G.playerHP+25,G.maxHP);
+    G._codeMsg='Code applied! +25 max HP gained!';
+  } else if(code==='seanthefirst'){
+    G.codes.push(code);G.godMode=true;
+    G._codeMsg='...';
+  } else {
+    G._codeMsg='Invalid code.';
+  }
+  G._codeInput='';
+  render();
+}
+
+// ═══ ACCOUNT SYSTEM ═══
+var SAVE_KEY='cardbattle_save_v1';
+
+function saveAccount(){
+  if(!G||!G.playerName)return;
+  var data={
+    playerName:G.playerName,pfpIdx:G.pfpIdx,
+    tokens:G.tokens,score:G.score,wins:G.wins,losses:G.losses,
+    bestStreak:G.bestStreak,streak:G.streak,
+    collection:G.collection,pets:G.pets,
+    codes:G.codes,settings:G.settings,
+    completedBounties:G.completedBounties||[],
+    round:G.round,diff:G.diff
+  };
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){}
+}
+
+function loadAccount(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return null;
+    return JSON.parse(raw);
+  }catch(e){return null;}
+}
+
+function deleteAccount(){
+  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  init();
+}
+
+function applyAccountToG(data){
+  if(!data)return;
+  G.playerName=data.playerName||G.playerName;
+  G.pfpIdx=data.pfpIdx||0;
+  G.tokens=data.tokens||20;
+  G.score=data.score||0;
+  G.wins=data.wins||0;
+  G.losses=data.losses||0;
+  G.bestStreak=data.bestStreak||0;
+  G.collection=data.collection||G.collection;
+  G.pets=data.pets||[];
+  G.codes=data.codes||[];
+  G.settings=data.settings||{tipsOn:true};
+  G.completedBounties=data.completedBounties||[];
+  G.round=data.round||1;
+  if(data.diff)G.diff=data.diff;
+}
+
+function renderAccountPanel(){
+  var saved=loadAccount();
+  return '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:.75rem">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">'
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Account</div>'
+    +(saved?'<span style="font-size:10px;color:var(--teal)">● Saved</span>':'<span style="font-size:10px;color:var(--text3)">Not saved</span>')
+    +'</div>'
+    +(saved?'<div style="font-size:12px;color:var(--text2);margin-bottom:.5rem">'+saved.playerName+' · Score: '+saved.score+' · Round: '+saved.round+'</div>':'')
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+    +'<button class="btn-primary" onclick="saveAccount();render()" style="font-size:11px;padding:5px 12px">💾 Save progress</button>'
+    +(saved?'<button onclick="if(confirm(\'Load saved game? Current progress will be lost.\'))loadSavedGame()" style="font-size:11px;padding:5px 12px">📂 Load save</button>':'')
+    +(saved?'<button onclick="if(confirm(\'Delete your save?\'))deleteAccount()" style="font-size:11px;padding:5px 12px;color:var(--red);border-color:var(--red2)">🗑 Delete</button>':'')
+    +'</div>'
+    +'</div>';
+}
+
+function loadSavedGame(){
+  var data=loadAccount();
+  if(!data)return;
+  init();
+  applyAccountToG(data);
+  G.screen='difficulty';
+  render();
+}
+
+
+function sellCard(cardId){
+  var sellValues={common:2,rare:5,epic:10,legendary:18,mythic:30};
+  var idx=G.collection.findIndex(function(cc){return cc.id===cardId;});
+  if(idx===-1){return;}
+  var card=G.collection[idx];
+  var val=sellValues[card.rarity]||2;
+  G.collection.splice(idx,1);
+  G.tokens+=val;
+  G.shopMsg='Sold '+card.name+' for '+val+' tokens!';
+  G.collFilter=G.collFilter||'all'; // keep filter
+  render();
+}
+
+
+
+// ═══ MYTHIC EGG EXCLUSIVE PETS ═══
+var MYTHIC_EGG_PETS=[
+  {id:'mep_void',name:'Void Wraith',icon:'\u{1F441}',desc:'Attacks ignore all enemy shields',bonus:{ignoreShield:true}},
+  {id:'mep_time',name:'Chrono Sprite',icon:'\u23F3',desc:'Every 3rd turn costs 0 energy',bonus:{everyThirdFree:true}},
+  {id:'mep_soul',name:'Soul Leech',icon:'\u{1F49C}',desc:'Steal 8 HP from enemy each turn',bonus:{soulLeech:8}},
+  {id:'mep_cosmos',name:'Cosmic Drake',icon:'\u{1F30C}',desc:'Mythic cards cost 3 less energy',bonus:{mythicCostReduce:3}},
+  {id:'mep_death',name:'Death Raven',icon:'\u{1F985}',desc:'Survive death once per duel with 1 HP',bonus:{lastStand:true}},
+  {id:'mep_storm',name:'Storm Titan',icon:'\u26A1',desc:'+20 flat attack damage, crits triple',bonus:{flatAtk:20,critMult:3}},
+  {id:'mep_prism',name:'Prism Golem',icon:'\u{1F48E}',desc:'+40 to all shields + reflects 15 dmg back',bonus:{shieldBonus:40,reflectDmg:15}},
+  {id:'mep_chaos',name:'Chaos Imp',icon:'\u{1F608}',desc:'30% chance each turn: random 30 dmg or 30 heal',bonus:{chaosAura:true}},
+];
+
+// ═══ BOUNTY BOARD RENDER ═══
+function renderBountyBoard(){
+  if(!G.bountyChoices||!G.bountyChoices.length)rollNewBounty();
+  var active=G.bounty&&!G.bountyDone?G.bounty:null;
+  var activeHTML=active
+    ?('<div style="background:rgba(239,159,39,.08);border:1px solid var(--amber);border-radius:var(--r);padding:.65rem .9rem;margin-bottom:.5rem">'
+      +'<div style="font-size:9px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.4px">Active Bounty</div>'
+      +'<div style="font-size:13px;font-weight:600;color:var(--text)">'+active.title+'</div>'
+      +'<div style="font-size:11px;color:var(--text2)">'+active.desc+'</div>'
+      +'<div style="font-size:11px;color:var(--teal);font-weight:600;margin-top:3px">+'+active.reward+' tokens on completion</div>'
+      +'</div>')
+    :'<div style="font-size:12px;color:var(--text2);margin-bottom:.4rem">Pick a bounty for the next round:</div>';
+  var choices=(G.bountyChoices||[]).map(function(b){
+    var isActive=active&&active.id===b.id;
+    var done=(G.completedBounties||[]).includes(b.id);
+    return '<div style="background:var(--bg2);border:1px solid '+(isActive?'var(--amber)':done?'var(--teal)':'var(--border)')+';border-radius:var(--r);padding:.55rem .85rem;display:flex;align-items:center;gap:8px;margin-bottom:4px">'
+      +'<div style="flex:1">'
+      +'<div style="font-size:12px;font-weight:600;color:var(--text)">'+b.title+'</div>'
+      +'<div style="font-size:10px;color:var(--text2)">'+b.desc+'</div>'
+      +'<div style="font-size:10px;color:var(--teal);font-weight:600">+'+b.reward+' tokens</div>'
+      +'</div>'
+      +(done?'<span style="color:var(--teal);font-size:14px">&#10003;</span>'
+        :isActive?'<span style="font-size:10px;color:var(--amber);font-weight:600">Active</span>'
+        :active?'<span style="font-size:10px;color:var(--text3)">Finish current</span>'
+        :'<button onclick="(function(){G.bounty=BOUNTIES.find(function(bx){return bx.id===\''+b.id+'\';});G.bountyDone=false;render();})()" style="font-size:10px;padding:4px 10px">Accept</button>')
+      +'</div>';
+  }).join('');
+  return '<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem">'
+    +'Bounty Board ('+(G.completedBounties||[]).length+' completed)</div>'
+    +activeHTML+choices;
+}
+
+// ═══ CARD UPGRADE ═══
+function upgradeCard(cardId){
+  var costs={common:8,rare:15,epic:28,legendary:50,mythic:80,royal:120};
+  var idx=G.collection.findIndex(function(cc){return cc.id===cardId;});
+  if(idx===-1)return;
+  var card=G.collection[idx];
+  if((card._lvl||0)>=4){G.shopMsg='Max level reached! (Level 5)';render();return;}
+  var cost=costs[card.rarity]||8;
+  if(G.tokens<cost){G.shopMsg='Need '+cost+' tokens to upgrade!';render();return;}
+  G.tokens-=cost;
+  var upgraded=JSON.parse(JSON.stringify(card));
+  upgraded._lvl=(upgraded._lvl||0)+1;
+  // Weaker boost: +8% power + 2 flat per level
+  upgraded.power=Math.round((upgraded.power||0)*1.08+2);
+  // Behead special: each level adds 5% kill chance
+  if(upgraded.id==='behead')upgraded._beheadChance=0.05*(upgraded._lvl+1);
+  G.collection[idx]=upgraded;
+  G.upgradedCard=true;
+  G.shopMsg='Upgraded to Level '+(upgraded._lvl+1)+'! Power: '+upgraded.power;
+  checkAchievements();render();
+}
+
+// ═══ BLACKJACK CARD VALUE ═══
+function bjCardVal(cards){
+  var t=0,a=0;
+  cards.forEach(function(cd){
+    if(!cd)return;
+    var r=typeof cd==='object'?cd.r:cd;
+    if(r==='A'){a++;t+=11;}else if(r==='J'||r==='Q'||r==='K')t+=10;else t+=parseInt(r)||0;
+  });
+  while(t>21&&a>0){t-=10;a--;}
+  return t;
+}
+
+// ═══ MYTHIC PET EFFECTS (applied in resolveRound) ═══
+function applyMythicPetEffects(apDmg,pDmg){
+  // Void Wraith: ignore enemy shields
+  if(getPB('ignoreShield'))G.eShield=0;
+  // Soul Leech: passive HP drain
+  if(getPB('soulLeech')&&!G.gameOver){
+    var sl=getPB('soulLeech');
+    G.playerHP=Math.min(G.maxHP,G.playerHP+sl);
+    G.enemyHP=Math.max(0,G.enemyHP-sl);
+    spawnFloater(.12,55,'+'+sl+' leech','heal');
+  }
+  // Last Stand: prevent death once
+  if(G.playerHP<=0&&getPB('lastStand')&&!G._lastStandUsed){
+    G.playerHP=1;G._lastStandUsed=true;
+    spawnFloater(.12,30,'LAST STAND!','block');
+  }
+  // Prism Golem reflect
+  if(getPB('reflectDmg')&&apDmg>0){
+    G.enemyHP=Math.max(0,G.enemyHP-getPB('reflectDmg'));
+    spawnFloater(.72,55,'-'+getPB('reflectDmg')+' reflect','dmg');
+  }
+  // Chaos Aura
+  if(getPB('chaosAura')&&Math.random()<0.3){
+    var cb=Math.random()<0.5?40:-40;
+    if(cb>0){G.playerHP=Math.min(G.maxHP,G.playerHP+cb);spawnFloater(.12,40,'+'+cb+' chaos','heal');}
+    else{G.enemyHP=Math.max(0,G.enemyHP+cb);spawnFloater(.72,40,(-cb)+' chaos','dmg');}
+  }
+}
+function startDrDoomsday(){
+  G.opponent={name:'Dr. Doomsday',title:'The End of All Things',avIdx:5,isDrDoomsday:true};
+  var startHP=G.bonusHP?130:100;
+  G.playerHP=startHP;G.maxHP=startHP;G.bonusHP=false;
+  G.enemyHP=250;G.maxEnemyHP=250;
+  G.pShield=0;G.eShield=50;
+  G.pot=0;G.bet=Math.min(5,G.tokens);
+  G.hand=playerDraw(5,G.bonusHand?2:0);G.bonusHand=false;
+  G.eHand=shuf(DD_CARDS.concat(ALL_CARDS.filter(function(cd){return cd.rarity==='legendary';}))).slice(0,4);
+  G.pField=null;G.eField=null;G.gameOver=false;G.winner=null;
+  G.poisonP=0;G.poisonE=0;G.stormNext=0;
+  G.phase='bet';G.turn=1;G.sel=null;G.stageMsg='';G.stagePC=null;G.stageEC=null;
+  G.maxEnergy=calcMaxEnergy();G.energy=G.maxEnergy;
+  G._healedThisRound=false;G._lowestHP=G.playerHP;G._tookDamage=false;G._lastStandUsed=false;
+  G.revived=false;G.screen='duel';render();
+}
+
+function startGuyFawkes(){
+  G.opponent={name:'Guy Fawkes',title:'Remember, Remember...',avIdx:-2,isGuyFawkes:true};
+  var startHP=G.bonusHP?130:100;
+  G.playerHP=startHP;G.maxHP=startHP;G.bonusHP=false;
+  G.enemyHP=450;G.maxEnemyHP=450;
+  G.pShield=0;G.eShield=150;
+  G.pot=0;G.bet=Math.min(5,G.tokens);
+  G.hand=playerDraw(5,G.bonusHand?2:0);G.bonusHand=false;
+  G.eHand=shuf(GF_CARDS.concat(ALL_CARDS.filter(function(cd){return cd.rarity==='mythic'||cd.rarity==='royal';}))).slice(0,4);
+  G.pField=null;G.eField=null;G.gameOver=false;G.winner=null;
+  G.poisonP=0;G.poisonE=0;G.stormNext=0;
+  G.phase='bet';G.turn=1;G.sel=null;G.stageMsg='';G.stagePC=null;G.stageEC=null;
+  G.maxEnergy=calcMaxEnergy();G.energy=G.maxEnergy;
+  G._healedThisRound=false;G._lowestHP=G.playerHP;G._tookDamage=false;G._lastStandUsed=false;
+  G.revived=false;G.screen='duel';render();
+}
+
+
+
+
+function showGuyFawkesVictory(){
+  var overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:800;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bIn .5s ease';
+  overlay.innerHTML='<div style="font-size:80px;animation:bIn .6s ease .2s both;opacity:0">'+GUY_FAWKES_AV.replace('viewBox','width="100" height="100" viewBox')+'</div>'
+    +'<div style="font-family:var(--font-head);font-size:42px;letter-spacing:3px;color:#c0a060;margin:.5rem 0;animation:bIn .6s ease .5s both;opacity:0">YOU GOT THE MASK</div>'
+    +'<div style="font-size:14px;color:var(--text2);margin-bottom:1rem;animation:bIn .5s ease .8s both;opacity:0">Guy Fawkes Mask joins your team. 32 Gunpowder Barrels added to collection.</div>'
+    +'<div style="font-size:36px;animation:bIn .5s ease 1s both;opacity:0">🎭 + 💥</div>'
+    +'<button class="btn-primary" onclick="this.parentNode.parentNode.removeChild(this.parentNode);render()" style="margin-top:1.5rem;font-size:16px;padding:12px 32px;animation:bIn .5s ease 1.5s both;opacity:0">Claim Rewards</button>';
+  document.body.appendChild(overlay);
+}
+
+
+init();
+ART['behead']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0500"/><path d="M20 45 Q50 10 80 45" stroke="#c0a060" stroke-width="3" fill="none"/><circle cx="50" cy="12" r="8" fill="#c0a060" opacity=".8"/><line x1="15" y1="50" x2="85" y2="50" stroke="#c0a060" stroke-width="4" stroke-linecap="round"/><text x="50" y="54" font-size="7" text-anchor="middle" fill="#c0a060" font-family="serif" opacity=".7">5% INSTANT KILL</text></svg>';
+ART['royal_decree']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0700"/><polygon points="50,8 58,28 80,28 63,40 70,60 50,48 30,60 37,40 20,28 42,28" fill="#c0a060" opacity=".85"/><circle cx="50" cy="32" r="8" fill="#0a0700"/></svg>';
+ART['crown_shield']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0800"/><path d="M50 8 L74 20 L74 40 Q74 56 50 58 Q26 56 26 40 L26 20 Z" fill="#1a1400" stroke="#c0a060" stroke-width="2"/><polygon points="38,10 44,20 50,10 56,20 62,10 62,24 38,24" fill="#c0a060"/><text x="50" y="45" font-size="18" text-anchor="middle" fill="#c0a060" font-family="serif">100</text></svg>';
+ART['sovereign']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0600"/><line x1="20" y1="50" x2="80" y2="10" stroke="#c0a060" stroke-width="4" stroke-linecap="round"/><polygon points="75,6 85,16 78,10" fill="#c0a060"/><circle cx="50" cy="30" r="12" fill="none" stroke="#c0a060" stroke-width="1.5" opacity=".4"/></svg>';
+
+ART['sovereign']='<svg viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0600"/><line x1="20" y1="50" x2="80" y2="10" stroke="#c0a060" stroke-width="4" stroke-linecap="round"/><polygon points="75,6 85,16 78,10" fill="#c0a060"/><circle cx="50" cy="30" r="12" fill="none" stroke="#c0a060" stroke-width="1.5" opacity=".4"/></svg>';
+
+
+</script>
+</body>
+</html>
